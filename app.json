@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "KUUVA",
+    "slug": "kuuva",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "kuuva",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.trush.kuuva"
+    },
+    "android": {
+      "package": "com.trush.kuuva",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

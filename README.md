@@ -19,6 +19,16 @@ data.
 - Xcode and an iOS Simulator for iOS development
 - Android Studio, Android SDK and an emulator for Android development
 
+On this machine, the Android SDK is installed at
+`$HOME/Library/Android/sdk`. If Android commands are not found in a shell,
+export the SDK paths before running them:
+
+```bash
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+```
+
 ## Setup
 
 ```bash
@@ -50,7 +60,9 @@ the acceptance path for KUUVA because later phases require native integrations.
 
 ## Known limitations
 
-The lockfile and native `ios/` and `android/` projects are generated. This
-environment has Node.js and pnpm, but only Xcode Command Line Tools (not the
-full Xcode app) and no Android SDK/`adb`, so simulator/emulator builds remain
-verification steps for a machine with the full mobile toolchain.
+The lockfile and native `ios/` and `android/` projects are generated. The
+Android SDK and `Pixel_10` emulator are installed locally, but Codex shells do
+not automatically inherit the Android environment variables; export the paths
+shown above before Android validation. Full Xcode 27.2 and iOS 27.2 simulator
+runtimes are installed; sandboxed shell checks may need host access to reach
+CoreSimulator.

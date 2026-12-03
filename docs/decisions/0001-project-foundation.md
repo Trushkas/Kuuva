@@ -64,9 +64,11 @@ work requires native project access.
 - Dependency lockfile generated with pnpm.
 - Expo prebuild generated `ios/` and `android/` successfully.
 - TypeScript, ESLint, Prettier and the smoke test pass locally.
-- iOS simulator build is pending because only Command Line Tools are
-  installed; the full Xcode app is not active.
-- Android emulator build is pending because `adb`/Android SDK is unavailable.
+- Full Xcode 27.2 is active and iOS 27.2 simulator runtimes are available.
+  CoreSimulator requires host access from sandboxed Codex commands.
+- Android SDK is installed at `$HOME/Library/Android/sdk`; Codex shells need
+  `ANDROID_HOME`, `ANDROID_SDK_ROOT` and `PATH` exports before Android builds.
+  The `Pixel_10` AVD is present.
 - Git initialization is pending because the managed workspace does not permit
   creating the `.git` directory from this session.
 

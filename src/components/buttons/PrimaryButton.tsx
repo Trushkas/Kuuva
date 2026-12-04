@@ -5,11 +5,13 @@ import { colors, radii, spacing, typography } from '@/src/design-system/theme';
 export function PrimaryButton({
   label,
   onPress,
+  disabled = false,
   style,
   accessibilityHint,
 }: {
   label: string;
   onPress: () => void;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
 }) {
@@ -17,8 +19,15 @@ export function PrimaryButton({
     <Pressable
       accessibilityHint={accessibilityHint}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed, style]}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+        style,
+      ]}
     >
       <Text style={styles.label}>{label}</Text>
     </Pressable>
@@ -35,5 +44,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   pressed: { backgroundColor: colors.primaryDark, opacity: 0.92 },
+  disabled: { opacity: 0.55 },
   label: { color: colors.white, fontSize: typography.secondary.fontSize, fontWeight: '800' },
 });

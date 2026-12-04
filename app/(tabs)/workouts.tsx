@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { EmptyState } from '@/src/components/feedback/EmptyState';
@@ -10,7 +10,7 @@ import { Screen } from '@/src/components/layout/Screen';
 import { colors, radii, spacing, typography } from '@/src/design-system/theme';
 import { activityMetadata } from '@/src/domain/models/activityType';
 import { activityTypes, type ActivityType, type Workout } from '@/src/domain/models/workout';
-import { workoutRepository } from '@/src/data/repositories/fixtureWorkoutRepository';
+import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
 import { WorkoutRow } from '@/src/features/workouts/WorkoutRow';
 import { formatWorkoutDate } from '@/src/utils/workoutFormat';
 
@@ -29,9 +29,7 @@ export default function WorkoutsScreen() {
       .then((workouts) => setState({ status: 'ready', workouts }))
       .catch(() => setState({ status: 'error' }));
   };
-  useEffect(() => {
-    load();
-  }, []);
+  useFocusEffect(useCallback(load, []));
   const filteredWorkouts = useMemo(() => {
     if (state.status !== 'ready') return [];
     const normalized = query.trim().toLowerCase();

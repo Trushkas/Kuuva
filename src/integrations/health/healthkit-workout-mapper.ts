@@ -1,0 +1,51 @@
+import type { ActivityType } from '@/src/domain/models/workout';
+import { workoutSchema, type Workout } from '@/src/domain/models/workout';
+
+import { healthWorkoutPayloadSchema, type HealthWorkoutPayload } from './health-source-types';
+
+const activityMap: Record<string, ActivityType> = {
+  running: 'running',
+  walking: 'walking',
+  cycling: 'cycling',
+  hiking: 'hiking',
+  swimming: 'swimming',
+  strength_training: 'strength_training',
+  functional_training: 'functional_training',
+  yoga: 'yoga',
+  other: 'other',
+};
+
+const averagePace = (distanceMeters: number | null | undefined, durationSeconds: number) => {
+  if (!distanceMeters || distanceMeters <= 0 || durationSeconds <= 0) return null;
+  return Math.round((durationSeconds / distanceMeters) * 1000 * 100) / 100;
+};
+
+export const mapHealthWorkout = (input: HealthWorkoutPayload): Workout => {
+  const payload = healthWorkoutPayloadSchema.parse(input);
+  const activityType = activityMap[payload.activityType.toLowerCase()] ?? 'other';
+  const now = new Date().toISOString();
+  const workout = {
+    id: `apple_health:${payload.sourceWorkoutId}`,
+    source: 'apple_health' as const,
+    sourceWorkoutId: payload.sourceWorkoutId,
+    activityType,
+    title: payload.title?.trim() || 'Apple Health workout',
+    startDate: payload.startDate,
+    endDate: payload.endDate ?? null,
+    timeZone: payload.timeZone ?? null,
+    durationSeconds: Math.round(payload.durationSeconds),
+    distanceMeters: payload.distanceMeters ?? null,
+    activeEnergyKcal: payload.activeEnergyKcal ?? null,
+    totalEnergyKcal: payload.totalEnergyKcal ?? null,
+    averageHeartRateBpm: payload.averageHeartRateBpm ?? null,
+    maxHeartRateBpm: payload.maxHeartRateBpm ?? null,
+    elevationGainMeters: payload.elevationGainMeters ?? null,
+    averagePaceSecondsPerKm: averagePace(payload.distanceMeters, payload.durationSeconds),
+    importedAt: now,
+    updatedAt: now,
+  };
+  return workoutSchema.parse(workout);
+};
+
+export const mapHealthWorkouts = (payloads: HealthWorkoutPayload[]) =>
+  payloads.map(mapHealthWorkout);

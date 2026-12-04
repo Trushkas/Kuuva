@@ -13,3 +13,7 @@ export interface WorkoutRepository {
   getWorkouts(query?: WorkoutQuery): Promise<Workout[]>;
   getWorkoutById(id: string): Promise<Workout | null>;
 }
+
+export type WritableWorkoutRepository = WorkoutRepository & {
+  upsertWorkouts(workouts: readonly Workout[]): Promise<void>;
+};

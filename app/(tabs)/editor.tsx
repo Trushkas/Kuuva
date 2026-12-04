@@ -7,6 +7,7 @@ import { EmptyState } from '@/src/components/feedback/EmptyState';
 import { LoadingState } from '@/src/components/feedback/LoadingState';
 import { AppHeader } from '@/src/components/layout/AppHeader';
 import { Screen } from '@/src/components/layout/Screen';
+import { setCreationProject } from '@/src/state/creationProjectStore';
 import { templateRepository } from '@/src/data/repositories/fixtureTemplateRepository';
 import { workoutRepository } from '@/src/data/repositories/fixtureWorkoutRepository';
 import { createCreationProject, type CreationProject } from '@/src/domain/models/creationProject';
@@ -45,6 +46,9 @@ export default function EditorScreen() {
       setTitle(foundWorkout.title);
     });
   }, [templateId, workoutId]);
+  useEffect(() => {
+    if (project) setCreationProject(project);
+  }, [project]);
   const model = useMemo(
     () =>
       workout && template && project
@@ -170,7 +174,13 @@ export default function EditorScreen() {
           <View style={styles.toggleKnob} />
         </Pressable>
       </View>
-      <PrimaryButton label="Preview ready" onPress={() => undefined} style={styles.done} />
+      <PrimaryButton
+        label="Export image"
+        onPress={() =>
+          router.push({ pathname: '/(tabs)/export', params: { projectId: project.id } })
+        }
+        style={styles.done}
+      />
     </Screen>
   );
 }

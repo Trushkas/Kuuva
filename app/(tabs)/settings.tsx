@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { AppCard } from '@/src/components/cards/AppCard';
 import { Screen } from '@/src/components/layout/Screen';
@@ -13,8 +13,14 @@ export default function SettingsScreen() {
       <View style={styles.list}>
         <AppCard>
           <Text style={styles.label}>Workout sources</Text>
-          <Text style={styles.value}>No source connected</Text>
-          <Text style={styles.detail}>Connect Apple Health or Health Connect when ready.</Text>
+          <Text style={styles.value}>
+            {Platform.OS === 'ios' ? 'Apple Health ready' : 'No source connected'}
+          </Text>
+          <Text style={styles.detail}>
+            {Platform.OS === 'ios'
+              ? 'Connect Apple Health from onboarding to import completed workouts locally.'
+              : 'Health Connect integration is planned for the Android native phase.'}
+          </Text>
         </AppCard>
         <AppCard>
           <Text style={styles.label}>Privacy</Text>

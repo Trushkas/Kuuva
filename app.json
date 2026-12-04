@@ -15,7 +15,16 @@
       "package": "com.trush.kuuva",
       "edgeToEdgeEnabled": true
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      "./plugins/withHealthKit",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow KUUVA to save your exported fitness stories to your photo library."
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }

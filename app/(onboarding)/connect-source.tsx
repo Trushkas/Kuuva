@@ -1,4 +1,5 @@
 import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
 import { router } from 'expo-router';
 
 import { PrimaryButton } from '@/src/components/buttons/PrimaryButton';
@@ -6,10 +7,36 @@ import { SecondaryButton } from '@/src/components/buttons/SecondaryButton';
 import { AppHeader } from '@/src/components/layout/AppHeader';
 import { Screen } from '@/src/components/layout/Screen';
 import { colors, spacing, typography } from '@/src/design-system/theme';
+import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
+import { connectAppleHealth } from '@/src/features/connections/connection-coordinator';
+import { nativeHealthDataSource } from '@/src/integrations/health/healthkit-module';
 
 const platformSource = Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect';
 
 export default function ConnectSourceScreen() {
+  const [status, setStatus] = useState<string | null>(null);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const connect = async () => {
+    setIsConnecting(true);
+    setStatus(null);
+    const result = await connectAppleHealth(nativeHealthDataSource, workoutRepository);
+    setIsConnecting(false);
+    if (result.status === 'imported') {
+      router.replace('/(tabs)/workouts');
+      return;
+    }
+    if (result.status === 'empty') {
+      setStatus(
+        'No readable workouts were found in the last 180 days. Check Apple Health and try again.',
+      );
+    } else if (result.status === 'unavailable' || result.status === 'restricted') {
+      setStatus(
+        'Apple Health is unavailable in this device configuration. You can still explore KUUVA.',
+      );
+    } else {
+      setStatus(result.message);
+    }
+  };
   return (
     <Screen contentContainerStyle={styles.container}>
       <AppHeader title="Connect your data" onBack={() => router.back()} />
@@ -23,15 +50,20 @@ export default function ConnectSourceScreen() {
           story.
         </Text>
         <View style={styles.callout}>
-          <Text style={styles.calloutTitle}>Connection comes later</Text>
+          <Text style={styles.calloutTitle}>Read-only and local</Text>
           <Text style={styles.calloutBody}>
-            This preview does not request permissions. You can explore KUUVA first and connect a
-            source when you are ready.
+            KUUVA requests completed workout access only. Imported records stay on this device and
+            are never uploaded.
           </Text>
         </View>
+        {status && <Text style={styles.status}>{status}</Text>}
       </View>
       <View style={styles.actions}>
-        <PrimaryButton label="Continue to KUUVA" onPress={() => router.replace('/(tabs)/home')} />
+        <PrimaryButton
+          label={isConnecting ? 'Connecting…' : `Connect ${platformSource}`}
+          onPress={connect}
+          disabled={isConnecting}
+        />
         <SecondaryButton
           label="I’ll do this later"
           onPress={() => router.replace('/(tabs)/home')}
@@ -82,6 +114,12 @@ const styles = StyleSheet.create({
     fontSize: typography.secondary.fontSize,
     lineHeight: 20,
     marginTop: spacing.xs,
+  },
+  status: {
+    color: colors.muted,
+    fontSize: typography.secondary.fontSize,
+    lineHeight: 20,
+    marginTop: spacing.md,
   },
   actions: { gap: spacing.sm },
 });

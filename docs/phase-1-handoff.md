@@ -30,9 +30,9 @@
 
 ## Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/(onboarding)/welcome` | Product introduction and entry action |
+| Route                          | Purpose                                           |
+| ------------------------------ | ------------------------------------------------- |
+| `/(onboarding)/welcome`        | Product introduction and entry action             |
 | `/(onboarding)/connect-source` | Platform-aware source explanation; no permissions |
-| `/(tabs)/home` | Creator-first empty home state and sample preview |
-| `/(tabs)/settings` | Phase 1 settings shell |
+| `/(tabs)/home`                 | Creator-first empty home state and sample preview |
+| `/(tabs)/settings`             | Phase 1 settings shell                            |

@@ -37,6 +37,15 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="workouts"
+        options={{
+          title: 'Workouts',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons color={color} name="footsteps-outline" size={size} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

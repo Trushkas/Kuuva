@@ -49,8 +49,8 @@ export default function HomeScreen() {
               you to style and share.
             </Text>
             <PrimaryButton
-              label="Connect workout data"
-              onPress={() => router.push('/(onboarding)/connect-source')}
+              label="Browse sample workouts"
+              onPress={() => router.push('/(tabs)/workouts')}
               style={styles.cardButton}
             />
           </AppCard>

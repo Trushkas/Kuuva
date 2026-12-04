@@ -29,6 +29,7 @@ import { createNativeVideoRenderer } from '@/src/features/video/nativeVideoRende
 import { captureVideoFrames } from '@/src/features/video/captureVideoFrames';
 import { renderVideoExport } from '@/src/features/video/videoExportCoordinator';
 import { isVideoStoryAvailable } from '@/src/features/video/videoFeature';
+import { storyRepository } from '@/src/data/repositories/storyRepository';
 
 export default function ExportScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
@@ -81,12 +82,19 @@ export default function ExportScreen() {
   const render = async () => {
     const renderer = createViewShotRenderer(surfaceRef);
     const fileName = createExportFileName(workout, project.id, 'png');
-    await renderExport(
+    const file = await renderExport(
       renderer,
       { width: preset.width, height: preset.height, format: 'png' },
       fileName,
       setState,
     );
+    if (file) {
+      await storyRepository.markCompleted({
+        projectId: project.id,
+        outputUri: file.uri,
+        outputKind: 'image',
+      });
+    }
   };
   const save = async () => {
     if (state.file) await saveExport(mediaLibraryAdapter, state.file, setState);
@@ -109,7 +117,7 @@ export default function ExportScreen() {
         signal: controller.signal,
         onFrame: setVideoFrameTimeMs,
       });
-      await renderVideoExport(
+      const file = await renderVideoExport(
         createNativeVideoRenderer(frames),
         {
           profile,
@@ -119,6 +127,13 @@ export default function ExportScreen() {
         setVideoState,
         controller.signal,
       );
+      if (file) {
+        await storyRepository.markCompleted({
+          projectId: project.id,
+          outputUri: file.uri,
+          outputKind: 'video',
+        });
+      }
     } finally {
       videoAbortRef.current = null;
     }

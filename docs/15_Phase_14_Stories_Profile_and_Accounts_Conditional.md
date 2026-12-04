@@ -1,6 +1,7 @@
 # KUUVA — Phase 14: Stories, profile and accounts (conditional)
 
-**Status:** Requires product approval before implementation.
+**Status:** Local-first Stories and profile scope implemented. Account, cloud
+sync and monetization remain intentionally unapproved and unimplemented.
 
 ## Trigger
 
@@ -30,6 +31,17 @@ Start only if the product owner approves at least one of:
 - [ ] Existing projects remain understandable after sign-out or entitlement
       changes.
 - [ ] Privacy and store disclosures match shipped behavior.
+
+## Implemented local-first slice
+
+- Durable local story records for drafts and completed exports.
+- Stories filters for All, Favorites, Drafts and Recently Deleted.
+- Story search, favorite toggling, trash recovery and safe deletion prompts.
+- Profile statistics derived from local workouts and story records.
+- Local-first workspace and export-setting explanations in Profile & Settings.
+
+The Stories library stores project/workout identifiers and export URIs only; it
+does not copy route coordinates into story metadata.
 
 ## Storyboard-derived screen specification
 

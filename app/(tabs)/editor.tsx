@@ -17,6 +17,7 @@ import { evaluateTemplateCompatibility } from '@/src/domain/rules/templateCompat
 import { buildTemplateRenderModel } from '@/src/rendering/buildTemplateRenderModel';
 import { TemplatePreview } from '@/src/features/creation/TemplatePreview';
 import { colors, radii, spacing, typography } from '@/src/design-system/theme';
+import { storyRepository } from '@/src/data/repositories/storyRepository';
 
 export default function EditorScreen() {
   const { workoutId, templateId } = useLocalSearchParams<{
@@ -47,8 +48,16 @@ export default function EditorScreen() {
     });
   }, [templateId, workoutId]);
   useEffect(() => {
-    if (project) setCreationProject(project);
-  }, [project]);
+    if (project) {
+      setCreationProject(project);
+      void storyRepository.upsertDraft({
+        projectId: project.id,
+        workoutId: project.workoutId,
+        templateId: project.templateId,
+        title: project.titleOverride ?? workout?.title ?? 'Untitled story',
+      });
+    }
+  }, [project, workout]);
   const model = useMemo(
     () =>
       workout && template && project

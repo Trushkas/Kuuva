@@ -1,8 +1,10 @@
 import type { Workout } from '@/src/domain/models/workout';
+import type { StoryRecord } from '@/src/domain/models/story';
 
 type PersistedAppState = {
   hasCompletedOnboarding: boolean;
   workouts: Workout[];
+  stories: StoryRecord[];
 };
 
 let cachedState: PersistedAppState | null = null;
@@ -18,6 +20,7 @@ async function getStateFile() {
 const emptyState = (): PersistedAppState => ({
   hasCompletedOnboarding: false,
   workouts: [],
+  stories: [],
 });
 
 export async function readAppState(): Promise<PersistedAppState> {
@@ -37,6 +40,7 @@ export async function readAppState(): Promise<PersistedAppState> {
     cachedState = {
       hasCompletedOnboarding: parsed.hasCompletedOnboarding === true,
       workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
+      stories: Array.isArray(parsed.stories) ? parsed.stories : [],
     };
   } catch {
     cachedState = emptyState();
@@ -59,4 +63,9 @@ export async function completeOnboarding() {
 export async function saveWorkouts(workouts: readonly Workout[]) {
   const current = await readAppState();
   await writeAppState({ ...current, workouts: [...workouts] });
+}
+
+export async function saveStories(stories: readonly StoryRecord[]) {
+  const current = await readAppState();
+  await writeAppState({ ...current, stories: [...stories] });
 }

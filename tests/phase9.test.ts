@@ -6,6 +6,7 @@ import { validateVideoTimeline } from '@/src/domain/rules/videoValidation';
 import { videoTemplateFixtures } from '@/src/data/fixtures/videoTemplates';
 import { videoTemplateSchema, videoOutputProfileSchema } from '@/src/domain/models/video';
 import { renderVideoExport } from '@/src/features/video/videoExportCoordinator';
+import { createDraftStory, storyRecordSchema } from '@/src/domain/models/story';
 import {
   projectRoute,
   routeProgress,
@@ -123,4 +124,17 @@ test('video export cancellation cleans partial output and preserves a neutral st
   assert.equal(result, null);
   assert.equal(cleaned, true);
   assert.deepEqual(states, ['cancelled']);
+});
+
+test('Phase 14 story records preserve draft and deletion-safe fields', () => {
+  const story = createDraftStory({
+    projectId: 'project-1',
+    workoutId: 'workout-1',
+    templateId: 'template-1',
+    title: 'Morning Run',
+    now: new Date('2026-12-05T10:00:00.000Z'),
+  });
+  assert.equal(story.status, 'draft');
+  assert.equal(story.deletedAt, null);
+  assert.equal(storyRecordSchema.parse(story).favorite, false);
 });

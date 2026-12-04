@@ -41,6 +41,14 @@ export const mapHealthWorkout = (input: HealthWorkoutPayload): Workout => {
     maxHeartRateBpm: payload.maxHeartRateBpm ?? null,
     elevationGainMeters: payload.elevationGainMeters ?? null,
     averagePaceSecondsPerKm: averagePace(payload.distanceMeters, payload.durationSeconds),
+    route: payload.route
+      ? {
+          id: payload.route.id,
+          pointCount: payload.route.pointCount ?? payload.route.points.length,
+          distanceMeters: payload.route.distanceMeters ?? null,
+          points: payload.route.points,
+        }
+      : null,
     importedAt: now,
     updatedAt: now,
   };

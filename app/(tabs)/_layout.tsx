@@ -29,20 +29,38 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Settings',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color} name="settings-outline" size={size} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="workouts"
         options={{
           title: 'Workouts',
           tabBarIcon: ({ color, size }) => (
             <Ionicons color={color} name="footsteps-outline" size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="create"
+        options={{
+          title: 'Create',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons color={color} name="add-circle" size={size + 5} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="stories"
+        options={{
+          title: 'Stories',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons color={color} name="play-circle-outline" size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons color={color} name="person-outline" size={size} />
           ),
         }}
       />

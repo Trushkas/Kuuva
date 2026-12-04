@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import HealthKit
+import CoreLocation
 
 public class KUUVAHealthKitModule: Module {
   private let healthStore = HKHealthStore()
@@ -27,6 +28,7 @@ public class KUUVAHealthKitModule: Module {
       if let distanceCycling = HKObjectType.quantityType(forIdentifier: .distanceCycling) {
         readTypes.insert(distanceCycling)
       }
+      readTypes.insert(HKSeriesType.workoutRoute())
 
       do {
         try await healthStore.requestAuthorization(toShare: [], read: readTypes)
@@ -62,8 +64,13 @@ public class KUUVAHealthKitModule: Module {
         healthStore.execute(query)
       }
 
+      var workouts: [[String: Any?]] = []
+      for sample in samples {
+        workouts.append(await Self.payload(sample, healthStore: healthStore))
+      }
+
       return [
-        "workouts": samples.map(Self.payload),
+        "workouts": workouts,
         "hasMore": samples.count == limit,
         "nextCursor": NSNull()
       ]
@@ -75,9 +82,10 @@ public class KUUVAHealthKitModule: Module {
     return ISO8601DateFormatter().date(from: value)
   }
 
-  private static func payload(_ workout: HKWorkout) -> [String: Any?] {
+  private static func payload(_ workout: HKWorkout, healthStore: HKHealthStore) async -> [String: Any?] {
     let distance = workout.totalDistance?.doubleValue(for: HKUnit.meter())
     let energy = workout.totalEnergyBurned?.doubleValue(for: HKUnit.kilocalorie())
+    let route = try? await routePayload(for: workout, healthStore: healthStore)
     return [
       "sourceWorkoutId": workout.uuid.uuidString,
       "activityType": activityName(workout.workoutActivityType),
@@ -91,7 +99,66 @@ public class KUUVAHealthKitModule: Module {
       "totalEnergyKcal": nil,
       "averageHeartRateBpm": nil,
       "maxHeartRateBpm": nil,
-      "elevationGainMeters": nil
+      "elevationGainMeters": nil,
+      "route": route ?? nil
+    ]
+  }
+
+  private static func routePayload(for workout: HKWorkout, healthStore: HKHealthStore) async throws -> [String: Any] {
+    let predicate = HKQuery.predicateForObjects(from: workout)
+    let routes: [HKWorkoutRoute] = try await withCheckedThrowingContinuation { continuation in
+      let query = HKSampleQuery(
+        sampleType: HKSeriesType.workoutRoute(),
+        predicate: predicate,
+        limit: 1,
+        sortDescriptors: nil
+      ) { _, results, error in
+        if let error {
+          continuation.resume(throwing: error)
+          return
+        }
+        continuation.resume(returning: (results as? [HKWorkoutRoute]) ?? [])
+      }
+      healthStore.execute(query)
+    }
+
+    guard let route = routes.first else {
+      throw NSError(domain: "KUUVAHealthKit", code: 2, userInfo: [NSLocalizedDescriptionKey: "No workout route found."])
+    }
+
+    let locations: [CLLocation] = try await withCheckedThrowingContinuation { continuation in
+      var collected: [CLLocation] = []
+      let query = HKWorkoutRouteQuery(route: route) { _, batch, done, error in
+        if let error {
+          continuation.resume(throwing: error)
+          return
+        }
+        if let batch {
+          collected.append(contentsOf: batch)
+        }
+        if done {
+          continuation.resume(returning: collected)
+        }
+      }
+      healthStore.execute(query)
+    }
+
+    let routeDistance = zip(locations.dropLast(), locations.dropFirst()).reduce(0.0) { total, pair in
+      total + pair.0.distance(from: pair.1)
+    }
+
+    return [
+      "id": route.uuid.uuidString,
+      "pointCount": locations.count,
+      "distanceMeters": routeDistance,
+      "points": locations.map { location in
+        [
+          "latitude": location.coordinate.latitude,
+          "longitude": location.coordinate.longitude,
+          "timestamp": ISO8601DateFormatter().string(from: location.timestamp),
+          "elevationMeters": location.altitude >= 0 ? (location.altitude as Any) : (NSNull() as Any)
+        ]
+      }
     ]
   }
 

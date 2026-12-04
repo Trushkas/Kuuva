@@ -1,5 +1,3 @@
-import { File, Paths } from 'expo-file-system';
-
 import type { Workout } from '@/src/domain/models/workout';
 
 type PersistedAppState = {
@@ -7,8 +5,15 @@ type PersistedAppState = {
   workouts: Workout[];
 };
 
-const stateFile = new File(Paths.document, 'kuuva-state.json');
 let cachedState: PersistedAppState | null = null;
+
+const isNodeTest = typeof process !== 'undefined' && process.release?.name === 'node';
+
+async function getStateFile() {
+  if (isNodeTest) return null;
+  const { File, Paths } = await import('expo-file-system');
+  return new File(Paths.document, 'kuuva-state.json');
+}
 
 const emptyState = (): PersistedAppState => ({
   hasCompletedOnboarding: false,
@@ -16,7 +21,11 @@ const emptyState = (): PersistedAppState => ({
 });
 
 export async function readAppState(): Promise<PersistedAppState> {
+  if (isNodeTest) return emptyState();
   if (cachedState) return cachedState;
+
+  const stateFile = await getStateFile();
+  if (!stateFile) return emptyState();
 
   if (!stateFile.exists) {
     cachedState = emptyState();
@@ -37,7 +46,8 @@ export async function readAppState(): Promise<PersistedAppState> {
 }
 
 async function writeAppState(next: PersistedAppState) {
-  stateFile.write(JSON.stringify(next));
+  const stateFile = await getStateFile();
+  if (stateFile) stateFile.write(JSON.stringify(next));
   cachedState = next;
 }
 

@@ -13,6 +13,7 @@ export function Screen({
     <ScrollView
       contentContainerStyle={[
         styles.container,
+        { paddingTop: Math.max(insets.top, spacing.lg) },
         { paddingBottom: Math.max(insets.bottom, spacing.xl) },
         contentContainerStyle,
       ]}

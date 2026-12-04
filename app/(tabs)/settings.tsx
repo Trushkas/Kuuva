@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 
 import { AppCard } from '@/src/components/cards/AppCard';
 import { Screen } from '@/src/components/layout/Screen';
+import { BrandHeader } from '@/src/components/layout/BrandHeader';
 import { colors, spacing, typography } from '@/src/design-system/theme';
 import { getConnectionState } from '@/src/state/healthConnectionStore';
 
@@ -11,19 +12,20 @@ export default function SettingsScreen() {
   const connection = getConnectionState(source);
   return (
     <Screen>
+      <BrandHeader />
       <Text style={styles.eyebrow}>KUUVA</Text>
-      <Text style={styles.title}>Settings</Text>
-      <Text style={styles.subtitle}>Simple controls for your creative workspace.</Text>
+      <Text style={styles.title}>Profile & settings</Text>
+      <Text style={styles.subtitle}>Manage your sources, privacy and creative workspace.</Text>
       <View style={styles.list}>
         <AppCard>
           <Text style={styles.label}>Workout sources</Text>
           <Text style={styles.value}>
-            {Platform.OS === 'ios' ? 'Apple Health ready' : 'No source connected'}
+            {Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect'}
           </Text>
           <Text style={styles.detail}>
             {Platform.OS === 'ios'
-              ? 'Connect Apple Health from onboarding to import completed workouts locally.'
-              : 'Health Connect integration is planned for the Android native phase.'}
+              ? 'Read completed workouts locally from Apple Health.'
+              : 'Read completed workouts locally from Health Connect.'}
           </Text>
           <Text style={styles.syncStatus}>
             Sync status: {connection.syncStatus}

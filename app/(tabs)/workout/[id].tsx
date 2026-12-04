@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppCard } from '@/src/components/cards/AppCard';
+import { RoutePreview } from '@/src/components/cards/RoutePreview';
 import { PrimaryButton } from '@/src/components/buttons/PrimaryButton';
 import { EmptyState } from '@/src/components/feedback/EmptyState';
 import { ErrorState } from '@/src/components/feedback/ErrorState';
@@ -12,7 +13,7 @@ import { AppHeader } from '@/src/components/layout/AppHeader';
 import { Screen } from '@/src/components/layout/Screen';
 import { activityMetadata } from '@/src/domain/models/activityType';
 import type { Workout } from '@/src/domain/models/workout';
-import { workoutRepository } from '@/src/data/repositories/fixtureWorkoutRepository';
+import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
 import { colors, spacing, typography } from '@/src/design-system/theme';
 import {
   formatDistance,
@@ -126,14 +127,21 @@ export default function WorkoutDetailScreen() {
           </AppCard>
         ))}
       </View>
-      {workout.route ? (
-        <View style={styles.route}>
-          <Ionicons color={colors.primary} name="map-outline" size={20} />
-          <View>
-            <Text style={styles.routeTitle}>Route available</Text>
-            <Text style={styles.routeBody}>Route preview will be added with route rendering.</Text>
-          </View>
+      <View style={styles.route}>
+        <Ionicons color={colors.primary} name="map-outline" size={20} />
+        <View style={styles.routeCopy}>
+          <Text style={styles.routeTitle}>
+            {workout.route?.points?.length ? 'Route data available' : 'No route data available'}
+          </Text>
+          <Text style={styles.routeBody}>
+            {workout.route?.points?.length
+              ? 'Imported from Apple Health via HealthKit.'
+              : 'This source provided workout metrics but no GPS route. KUUVA will not invent a map.'}
+          </Text>
         </View>
+      </View>
+      {workout.route?.points?.length ? (
+        <RoutePreview points={workout.route.points} pointCount={workout.route.pointCount} />
       ) : null}
       <PrimaryButton
         label="Create Story"
@@ -142,7 +150,7 @@ export default function WorkoutDetailScreen() {
         }
         style={styles.createButton}
       />
-      <Text style={styles.source}>Sample source · {workout.source}</Text>
+      <Text style={styles.source}>Source · {workout.source}</Text>
     </Screen>
   );
 }
@@ -201,6 +209,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     padding: spacing.md,
   },
+  routeCopy: { flex: 1 },
   routeTitle: { color: colors.ink, fontSize: typography.secondary.fontSize, fontWeight: '700' },
   routeBody: { color: colors.muted, fontSize: typography.caption.fontSize, marginTop: 3 },
   createButton: { marginTop: spacing.lg },

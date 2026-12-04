@@ -9,7 +9,7 @@ import { AppHeader } from '@/src/components/layout/AppHeader';
 import { Screen } from '@/src/components/layout/Screen';
 import { setCreationProject } from '@/src/state/creationProjectStore';
 import { templateRepository } from '@/src/data/repositories/fixtureTemplateRepository';
-import { workoutRepository } from '@/src/data/repositories/fixtureWorkoutRepository';
+import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
 import { createCreationProject, type CreationProject } from '@/src/domain/models/creationProject';
 import type { TemplateDefinition, WorkoutMetric } from '@/src/domain/models/template';
 import type { Workout } from '@/src/domain/models/workout';

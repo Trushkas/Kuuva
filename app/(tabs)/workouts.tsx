@@ -7,9 +7,10 @@ import { EmptyState } from '@/src/components/feedback/EmptyState';
 import { ErrorState } from '@/src/components/feedback/ErrorState';
 import { LoadingState } from '@/src/components/feedback/LoadingState';
 import { Screen } from '@/src/components/layout/Screen';
+import { BrandHeader } from '@/src/components/layout/BrandHeader';
 import { colors, radii, spacing, typography } from '@/src/design-system/theme';
 import { activityMetadata } from '@/src/domain/models/activityType';
-import { activityTypes, type ActivityType, type Workout } from '@/src/domain/models/workout';
+import type { ActivityType, Workout } from '@/src/domain/models/workout';
 import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
 import { WorkoutRow } from '@/src/features/workouts/WorkoutRow';
 import { formatWorkoutDate } from '@/src/utils/workoutFormat';
@@ -22,10 +23,19 @@ import { Platform } from 'react-native';
 
 type LibraryState =
   { status: 'loading' } | { status: 'ready'; workouts: Workout[] } | { status: 'error' };
+type ActivityFilter = 'all' | 'run' | 'gym' | 'cycle' | 'walk' | 'other';
+const filters: { key: ActivityFilter; label: string; types: ActivityType[] }[] = [
+  { key: 'all', label: 'All', types: [] },
+  { key: 'run', label: 'Run', types: ['running', 'hiking'] },
+  { key: 'gym', label: 'Gym', types: ['strength_training', 'functional_training'] },
+  { key: 'cycle', label: 'Cycle', types: ['cycling'] },
+  { key: 'walk', label: 'Walk', types: ['walking'] },
+  { key: 'other', label: 'Other', types: ['swimming', 'yoga', 'other'] },
+];
 
 export default function WorkoutsScreen() {
   const [query, setQuery] = useState('');
-  const [selectedType, setSelectedType] = useState<ActivityType | null>(null);
+  const [selectedType, setSelectedType] = useState<ActivityFilter>('all');
   const [state, setState] = useState<LibraryState>({ status: 'loading' });
 
   const load = () => {
@@ -55,13 +65,17 @@ export default function WorkoutsScreen() {
         (!normalized ||
           workout.title.toLowerCase().includes(normalized) ||
           activityMetadata[workout.activityType].label.toLowerCase().includes(normalized)) &&
-        (!selectedType || workout.activityType === selectedType),
+        (selectedType === 'all' ||
+          filters
+            .find((filter) => filter.key === selectedType)
+            ?.types.includes(workout.activityType) === true),
     );
   }, [query, selectedType, state]);
   const grouped = useMemo(
     () =>
       filteredWorkouts.reduce<Record<string, Workout[]>>((groups, workout) => {
-        const key = formatWorkoutDate(workout.startDate);
+        const date = new Date(workout.startDate);
+        const key = date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
         groups[key] = [...(groups[key] ?? []), workout];
         return groups;
       }, {}),
@@ -70,9 +84,10 @@ export default function WorkoutsScreen() {
 
   return (
     <Screen>
+      <BrandHeader />
       <Text style={styles.eyebrow}>YOUR LIBRARY</Text>
-      <Text style={styles.title}>Workouts</Text>
-      <Text style={styles.subtitle}>Choose a completed workout to start creating.</Text>
+      <Text style={styles.title}>Activities</Text>
+      <Text style={styles.subtitle}>All your synced workouts in one place.</Text>
       <Pressable accessibilityRole="button" onPress={refresh} style={styles.refreshButton}>
         <Ionicons color={colors.primary} name="refresh-outline" size={17} />
         <Text style={styles.refreshText}>Refresh connected workouts</Text>
@@ -93,22 +108,18 @@ export default function WorkoutsScreen() {
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setSelectedType(null)}
-          style={[styles.filter, !selectedType && styles.activeFilter]}
-        >
-          <Text style={[styles.filterText, !selectedType && styles.activeFilterText]}>All</Text>
-        </Pressable>
-        {activityTypes.map((type) => (
+        {filters.map((filter) => (
           <Pressable
             accessibilityRole="button"
-            key={type}
-            onPress={() => setSelectedType(selectedType === type ? null : type)}
-            style={[styles.filter, selectedType === type && styles.activeFilter]}
+            accessibilityState={{ selected: selectedType === filter.key }}
+            key={filter.key}
+            onPress={() => setSelectedType(filter.key)}
+            style={[styles.filter, selectedType === filter.key && styles.activeFilter]}
           >
-            <Text style={[styles.filterText, selectedType === type && styles.activeFilterText]}>
-              {activityMetadata[type].label}
+            <Text
+              style={[styles.filterText, selectedType === filter.key && styles.activeFilterText]}
+            >
+              {filter.label}
             </Text>
           </Pressable>
         ))}
@@ -128,20 +139,39 @@ export default function WorkoutsScreen() {
       )}
       {state.status === 'ready' && filteredWorkouts.length > 0 && (
         <View style={styles.list}>
-          {Object.entries(grouped).map(([date, workouts]) => (
-            <View key={date}>
-              <Text style={styles.groupLabel}>{date}</Text>
-              {workouts.map((workout) => (
-                <WorkoutRow
-                  key={workout.id}
-                  onPress={() =>
-                    router.push({ pathname: '/(tabs)/workout/[id]', params: { id: workout.id } })
-                  }
-                  workout={workout}
-                />
-              ))}
-            </View>
-          ))}
+          {Object.entries(grouped).map(([month, workouts]) => {
+            const distance = workouts.reduce((sum, item) => sum + (item.distanceMeters ?? 0), 0);
+            const calories = workouts.every(
+              (item) => item.activeEnergyKcal !== null && item.activeEnergyKcal !== undefined,
+            )
+              ? workouts.reduce((sum, item) => sum + (item.activeEnergyKcal ?? 0), 0)
+              : null;
+            return (
+              <View key={month}>
+                <View style={styles.groupHeader}>
+                  <View>
+                    <Text style={styles.groupLabel}>{month}</Text>
+                    <Text style={styles.groupMeta}>
+                      {workouts.length} {workouts.length === 1 ? 'workout' : 'workouts'}
+                    </Text>
+                  </View>
+                  <Text style={styles.groupMeta}>
+                    {distance > 0 ? `${(distance / 1000).toFixed(1)} km` : '—'} ·{' '}
+                    {calories !== null ? `${Math.round(calories)} kcal` : '—'}
+                  </Text>
+                </View>
+                {workouts.map((workout) => (
+                  <WorkoutRow
+                    key={workout.id}
+                    onPress={() =>
+                      router.push({ pathname: '/(tabs)/workout/[id]', params: { id: workout.id } })
+                    }
+                    workout={workout}
+                  />
+                ))}
+              </View>
+            );
+          })}
         </View>
       )}
     </Screen>
@@ -210,4 +240,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     marginTop: spacing.md,
   },
+  groupHeader: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
+  },
+  groupMeta: { color: colors.subtle, fontSize: typography.caption.fontSize, marginBottom: 4 },
 });

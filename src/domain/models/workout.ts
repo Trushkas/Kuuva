@@ -25,6 +25,16 @@ export const workoutRouteReferenceSchema = z.object({
   id: z.string().min(1),
   pointCount: z.number().int().nonnegative().nullable().optional(),
   distanceMeters: z.number().nonnegative().nullable().optional(),
+  points: z
+    .array(
+      z.object({
+        latitude: z.number().min(-90).max(90),
+        longitude: z.number().min(-180).max(180),
+        timestamp: z.string().datetime({ offset: true }).nullable().optional(),
+        elevationMeters: z.number().nullable().optional(),
+      }),
+    )
+    .optional(),
 });
 
 const optionalMetric = z.number().nonnegative().nullable().optional();

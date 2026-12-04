@@ -50,6 +50,20 @@ export type WorkoutQueryOptions = {
   cursor?: string | null;
 };
 
+export const healthRoutePointSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  timestamp: z.string().datetime({ offset: true }).nullable().optional(),
+  elevationMeters: z.number().nullable().optional(),
+});
+
+export const healthRouteSchema = z.object({
+  id: z.string().min(1),
+  pointCount: z.number().int().nonnegative().nullable().optional(),
+  distanceMeters: z.number().nonnegative().nullable().optional(),
+  points: z.array(healthRoutePointSchema),
+});
+
 export const healthWorkoutPayloadSchema = z.object({
   sourceWorkoutId: z.string().min(1),
   activityType: z.string().min(1),
@@ -64,6 +78,7 @@ export const healthWorkoutPayloadSchema = z.object({
   averageHeartRateBpm: z.number().nonnegative().nullable().optional(),
   maxHeartRateBpm: z.number().nonnegative().nullable().optional(),
   elevationGainMeters: z.number().nonnegative().nullable().optional(),
+  route: healthRouteSchema.nullable().optional(),
 });
 export type HealthWorkoutPayload = z.infer<typeof healthWorkoutPayloadSchema>;
 

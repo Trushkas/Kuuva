@@ -20,6 +20,7 @@ const platformSource = Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect'
 export default function ConnectSourceScreen() {
   const [status, setStatus] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [importedCount, setImportedCount] = useState<number | null>(null);
   const connect = async () => {
     setIsConnecting(true);
     setStatus(null);
@@ -33,7 +34,7 @@ export default function ConnectSourceScreen() {
     setIsConnecting(false);
     if (result.status === 'imported') {
       await completeOnboarding();
-      router.replace('/(tabs)/workouts');
+      setImportedCount(result.count);
       return;
     }
     if (result.status === 'empty') {
@@ -48,6 +49,30 @@ export default function ConnectSourceScreen() {
       setStatus(result.message);
     }
   };
+  if (importedCount !== null) {
+    return (
+      <Screen contentContainerStyle={styles.container}>
+        <AppHeader title="You’re connected" onBack={() => router.replace('/(tabs)/home')} />
+        <View style={styles.content}>
+          <View accessibilityLabel="Connection complete" style={styles.successIcon}>
+            <Text style={styles.iconText}>✓</Text>
+          </View>
+          <Text style={styles.title}>Your workouts are ready.</Text>
+          <Text style={styles.body}>
+            KUUVA imported {importedCount} {importedCount === 1 ? 'workout' : 'workouts'} from{' '}
+            {platformSource}. Pick one to create your first story.
+          </Text>
+        </View>
+        <View style={styles.actions}>
+          <PrimaryButton
+            label="Create my first story"
+            onPress={() => router.replace('/(tabs)/workouts')}
+          />
+          <SecondaryButton label="Explore home" onPress={() => router.replace('/(tabs)/home')} />
+        </View>
+      </Screen>
+    );
+  }
   return (
     <Screen contentContainerStyle={styles.container}>
       <AppHeader title="Connect your data" onBack={() => router.back()} />
@@ -91,6 +116,15 @@ const styles = StyleSheet.create({
   container: { paddingBottom: spacing.xl },
   content: { flex: 1, justifyContent: 'center' },
   icon: {
+    alignItems: 'center',
+    backgroundColor: colors.lilac,
+    borderRadius: 28,
+    height: 56,
+    justifyContent: 'center',
+    marginBottom: spacing.lg,
+    width: 56,
+  },
+  successIcon: {
     alignItems: 'center',
     backgroundColor: colors.lilac,
     borderRadius: 28,

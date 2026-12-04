@@ -5,11 +5,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/src/components/buttons/PrimaryButton';
 import { AppCard } from '@/src/components/cards/AppCard';
 import { EmptyState } from '@/src/components/feedback/EmptyState';
+import { StatSummaryCard } from '@/src/components/cards/StatSummaryCard';
+import { BrandHeader } from '@/src/components/layout/BrandHeader';
 import { ErrorState } from '@/src/components/feedback/ErrorState';
 import { LoadingState } from '@/src/components/feedback/LoadingState';
 import { Screen } from '@/src/components/layout/Screen';
 import { getHomeSummary, type HomeSummary } from '@/src/data/homeDataProvider';
 import { colors, spacing, typography } from '@/src/design-system/theme';
+import { formatDistance, formatDuration, formatEnergy } from '@/src/utils/workoutFormat';
+import { WorkoutRow } from '@/src/features/workouts/WorkoutRow';
 
 type HomeState =
   { status: 'loading' } | { status: 'ready'; data: HomeSummary } | { status: 'error' };
@@ -28,37 +32,66 @@ export default function HomeScreen() {
 
   return (
     <Screen>
+      <BrandHeader onProfile={() => router.push('/(tabs)/settings')} />
       <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>KUUVA</Text>
-          <Text style={styles.title}>Make it memorable.</Text>
-        </View>
-        <View style={styles.avatar} accessibilityLabel="Profile placeholder">
-          <Text style={styles.avatarText}>K</Text>
-        </View>
+        <Text style={styles.title}>Your fitness stories</Text>
+        <Text style={styles.subtitle}>Turn your workouts into something worth sharing.</Text>
       </View>
       {state.status === 'loading' && <LoadingState label="Preparing your workspace" />}
       {state.status === 'error' && <ErrorState onRetry={load} />}
       {state.status === 'ready' && (
         <View style={styles.content}>
+          <StatSummaryCard
+            calories={
+              state.data.totalCalories === null ? '—' : formatEnergy(state.data.totalCalories)
+            }
+            distance={formatDistance(state.data.totalDistanceMeters)}
+            duration={formatDuration(state.data.totalDurationSeconds)}
+            workoutCount={String(state.data.recentItemCount)}
+          />
+          {state.data.workouts.length > 0 && (
+            <View>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Recent activities</Text>
+                <Text onPress={() => router.push('/(tabs)/workouts')} style={styles.seeAll}>
+                  See all
+                </Text>
+              </View>
+              <View style={styles.recentList}>
+                {state.data.workouts.map((workout) => (
+                  <WorkoutRow
+                    key={workout.id}
+                    onPress={() =>
+                      router.push({ pathname: '/(tabs)/workout/[id]', params: { id: workout.id } })
+                    }
+                    workout={workout}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
           <AppCard style={styles.connectionCard}>
-            <Text style={styles.cardEyebrow}>START WITH A WORKOUT</Text>
-            <Text style={styles.cardTitle}>Your next story starts here.</Text>
+            <Text style={styles.cardEyebrow}>CREATE A FITNESS STORY</Text>
+            <Text style={styles.cardTitle}>
+              Pick a workout, choose a style and share your progress.
+            </Text>
             <Text style={styles.cardBody}>
               Connect a workout source when you’re ready. Imported activities will appear here for
               you to style and share.
             </Text>
             <PrimaryButton
-              label="Browse sample workouts"
+              label="Create story"
               onPress={() => router.push('/(tabs)/workouts')}
               style={styles.cardButton}
             />
           </AppCard>
-          <EmptyState
-            title="No workouts yet"
-            body="Once a workout is imported, this space will become your fast path to a finished fitness story."
-            icon="sparkles-outline"
-          />
+          {state.data.workouts.length === 0 && (
+            <EmptyState
+              title="No workouts yet"
+              body="Once a workout is imported, this space will become your fast path to a finished fitness story."
+              icon="sparkles-outline"
+            />
+          )}
           {state.data.sampleMode && (
             <AppCard style={styles.sampleCard}>
               <View style={styles.sampleHeader}>
@@ -78,34 +111,38 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: spacing.xl,
-  },
-  eyebrow: {
-    color: colors.primary,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-  },
+  header: { marginBottom: spacing.lg, marginTop: spacing.xl },
   title: {
     color: colors.ink,
     fontSize: typography.screenTitle.fontSize,
     fontWeight: '800',
+  },
+  subtitle: {
+    color: colors.muted,
+    fontSize: typography.body.fontSize,
+    lineHeight: 24,
     marginTop: spacing.xs,
   },
-  avatar: {
-    alignItems: 'center',
-    backgroundColor: colors.lilac,
-    borderRadius: 20,
-    height: 40,
-    justifyContent: 'center',
-    width: 40,
-  },
-  avatarText: { color: colors.primary, fontSize: 16, fontWeight: '800' },
   content: { gap: spacing.lg },
+  sectionHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: spacing.sm,
+  },
+  sectionTitle: {
+    color: colors.ink,
+    fontSize: typography.sectionTitle.fontSize,
+    fontWeight: '800',
+  },
+  seeAll: { color: colors.primary, fontSize: typography.secondary.fontSize, fontWeight: '800' },
+  recentList: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 18,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
   connectionCard: { backgroundColor: colors.ink, overflow: 'hidden' },
   cardEyebrow: {
     color: colors.warm,

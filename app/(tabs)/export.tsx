@@ -10,7 +10,7 @@ import { AppHeader } from '@/src/components/layout/AppHeader';
 import { Screen } from '@/src/components/layout/Screen';
 import { exportPresets, type ExportPresetId, type ExportState } from '@/src/domain/models/export';
 import { getCreationProject } from '@/src/state/creationProjectStore';
-import { workoutRepository } from '@/src/data/repositories/fixtureWorkoutRepository';
+import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
 import { templateRepository } from '@/src/data/repositories/fixtureTemplateRepository';
 import type { Workout } from '@/src/domain/models/workout';
 import type { TemplateDefinition } from '@/src/domain/models/template';

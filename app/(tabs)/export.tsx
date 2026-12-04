@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as MediaLibrary from 'expo-media-library';
+import * as Sharing from 'expo-sharing';
 
 import { AppCard } from '@/src/components/cards/AppCard';
 import { PrimaryButton } from '@/src/components/buttons/PrimaryButton';
@@ -21,14 +23,23 @@ import { createViewShotRenderer } from '@/src/features/export/viewShotRenderer';
 import { mediaLibraryAdapter, shareAdapter } from '@/src/features/export/nativeAdapters';
 import { renderExport, saveExport, shareExport } from '@/src/features/export/exportCoordinator';
 import { colors, radii, spacing, typography } from '@/src/design-system/theme';
+import { videoOutputProfiles } from '@/src/domain/models/video';
+import type { VideoExportState } from '@/src/features/video/videoExportContracts';
+import { createNativeVideoRenderer } from '@/src/features/video/nativeVideoRenderer';
+import { captureVideoFrames } from '@/src/features/video/captureVideoFrames';
+import { renderVideoExport } from '@/src/features/video/videoExportCoordinator';
+import { isVideoStoryAvailable } from '@/src/features/video/videoFeature';
 
 export default function ExportScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [template, setTemplate] = useState<TemplateDefinition | null>(null);
   const [state, setState] = useState<ExportState>({ status: 'idle' });
+  const [videoState, setVideoState] = useState<VideoExportState>({ status: 'idle' });
+  const [videoFrameTimeMs, setVideoFrameTimeMs] = useState<number | undefined>();
   const [presetId, setPresetId] = useState<ExportPresetId>('social_portrait');
   const surfaceRef = useRef<View>(null);
+  const videoAbortRef = useRef<AbortController | null>(null);
   const project = getCreationProject(projectId);
 
   useEffect(() => {
@@ -83,12 +94,59 @@ export default function ExportScreen() {
   const share = async () => {
     if (state.file) await shareExport(shareAdapter, state.file, setState);
   };
+  const renderVideo = async () => {
+    const profile =
+      presetId === 'social_portrait' ? videoOutputProfiles.portrait : videoOutputProfiles[presetId];
+    const durationMs = 10_000;
+    const controller = new AbortController();
+    videoAbortRef.current = controller;
+    try {
+      const frames = await captureVideoFrames(surfaceRef, {
+        durationMs,
+        fps: profile.fps,
+        width: profile.width,
+        height: profile.height,
+        signal: controller.signal,
+        onFrame: setVideoFrameTimeMs,
+      });
+      await renderVideoExport(
+        createNativeVideoRenderer(frames),
+        {
+          profile,
+          durationMs,
+          scenes: [{ id: 'export', startMs: 0, durationMs, background: 'solid', animations: [] }],
+        },
+        setVideoState,
+        controller.signal,
+      );
+    } finally {
+      videoAbortRef.current = null;
+    }
+  };
+  const cancelVideo = () => videoAbortRef.current?.abort();
+  const saveVideo = async () => {
+    if (videoState.status !== 'ready') return;
+    await MediaLibrary.requestPermissionsAsync(true);
+    await MediaLibrary.createAssetAsync(videoState.file.uri);
+  };
+  const shareVideo = async () => {
+    if (videoState.status !== 'ready' || !(await Sharing.isAvailableAsync())) return;
+    await Sharing.shareAsync(videoState.file.uri, {
+      mimeType: 'video/mp4',
+      dialogTitle: 'Share your KUUVA video story',
+      UTI: 'public.mpeg-4',
+    });
+  };
   const busy = ['validating', 'rendering', 'saving', 'sharing'].includes(state.status);
   return (
     <Screen contentContainerStyle={styles.container}>
       <AppHeader title="Export story" onBack={() => router.back()} />
       <View ref={surfaceRef} collapsable={false} style={styles.surface}>
-        <ExportSurface model={model} />
+        <ExportSurface
+          model={model}
+          animationTimeMs={videoFrameTimeMs}
+          routePoints={workout.route?.points}
+        />
       </View>
       <Text style={styles.caption}>
         Rendered at {preset.width} × {preset.height} PNG
@@ -114,6 +172,33 @@ export default function ExportScreen() {
           ))}
       </View>
       {state.status === 'idle' && <PrimaryButton label="Render image" onPress={render} />}
+      {isVideoStoryAvailable() && videoState.status === 'idle' && (
+        <PrimaryButton label="Create video story" onPress={renderVideo} />
+      )}
+      {isVideoStoryAvailable() &&
+        ['preparing', 'rendering', 'encoding', 'finalizing'].includes(videoState.status) && (
+          <View style={styles.videoProgress}>
+            <LoadingState label={`Creating video (${videoState.status})`} />
+            <Pressable accessibilityRole="button" onPress={cancelVideo} style={styles.shareButton}>
+              <Text style={styles.shareText}>Cancel video</Text>
+            </Pressable>
+          </View>
+        )}
+      {isVideoStoryAvailable() && videoState.status === 'ready' && (
+        <AppCard>
+          <Text style={styles.successTitle}>Video ready</Text>
+          <Text style={styles.successBody}>{videoState.file.fileName}</Text>
+          <View style={styles.actions}>
+            <PrimaryButton label="Save video" onPress={saveVideo} />
+            <Pressable accessibilityRole="button" onPress={shareVideo} style={styles.shareButton}>
+              <Text style={styles.shareText}>Share video</Text>
+            </Pressable>
+          </View>
+        </AppCard>
+      )}
+      {isVideoStoryAvailable() && videoState.status === 'failed' && (
+        <ErrorState onRetry={renderVideo} />
+      )}
       {busy && (
         <LoadingState
           label={
@@ -198,6 +283,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   actions: { gap: spacing.sm, marginTop: spacing.lg },
+  videoProgress: { gap: spacing.sm },
   shareButton: {
     alignItems: 'center',
     borderColor: colors.border,

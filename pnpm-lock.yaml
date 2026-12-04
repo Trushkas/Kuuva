@@ -17,6 +17,9 @@ importers:
       '@kuuva/healthkit':
         specifier: workspace:*
         version: link:modules/healthkit
+      '@kuuva/video-export':
+        specifier: workspace:*
+        version: link:modules/video-export
       '@react-navigation/native':
         specifier: ^7.1.6
         version: 7.5.2(react-native@0.81.5(@babel/core@7.29.16(supports-color@8.1.1))(@types/react@19.1.17)(react@19.1.0)(supports-color@8.1.1))(react@19.1.0)
@@ -97,6 +100,8 @@ importers:
   modules/health-connect: {}
 
   modules/healthkit: {}
+
+  modules/video-export: {}
 
 packages:
 

@@ -1,0 +1,13 @@
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+group = 'com.trush.kuuva.videoexport'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.kuuvavideoexport'
+  compileSdk 36
+  defaultConfig { minSdk 26 }
+}
+
+dependencies { implementation project(':expo-modules-core') }

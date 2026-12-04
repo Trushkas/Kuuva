@@ -9,6 +9,15 @@ export const videoOutputProfiles = {
   portrait: { width: 1080, height: 1350, fps: 30, format: 'mp4', quality: 'standard' },
 } as const;
 
+export const videoOutputProfileSchema = z.object({
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  fps: z.literal(30),
+  format: z.literal('mp4'),
+  quality: z.enum(['standard', 'high']),
+});
+export type VideoOutputProfile = z.infer<typeof videoOutputProfileSchema>;
+
 export const videoAnimationSchema = z.object({
   type: z.enum(['fade', 'slide', 'scale', 'route_draw', 'marker_travel', 'count_up', 'pulse']),
   startMs: z.number().nonnegative(),
@@ -71,8 +80,6 @@ export const exportJobSchema = z.object({
   retryable: z.boolean(),
 });
 export type ExportJob = z.infer<typeof exportJobSchema>;
-
-export type VideoOutputProfile = (typeof videoOutputProfiles)[keyof typeof videoOutputProfiles];
 
 export type VideoWorkoutBinding = {
   source: (typeof workoutSources)[number];

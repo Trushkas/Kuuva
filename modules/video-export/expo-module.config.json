@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["KUUVAVideoExportModule"] },
+  "android": { "modules": ["expo.modules.kuuvavideoexport.KUUVAVideoExportModule"] }
+}

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 
 import { animationProgress, sceneAtTime } from '@/src/rendering/animation/timeline';
 import { validateVideoTimeline } from '@/src/domain/rules/videoValidation';
+import { videoTemplateFixtures } from '@/src/data/fixtures/videoTemplates';
+import { videoTemplateSchema, videoOutputProfileSchema } from '@/src/domain/models/video';
+import { renderVideoExport } from '@/src/features/video/videoExportCoordinator';
 import {
   projectRoute,
   routeProgress,
@@ -69,4 +72,55 @@ test('route progress interpolates between normalized points', () => {
     0.25,
   );
   assert.deepEqual(point, { latitude: 0, longitude: 2.5 });
+});
+
+test('Phase 13 video templates validate and route templates declare their requirement', () => {
+  const templates = videoTemplateFixtures.map((template) => videoTemplateSchema.parse(template));
+  assert.equal(templates.length, 3);
+  assert.equal(
+    templates.find((template) => template.id === 'video-map-story')?.requiresRoute,
+    true,
+  );
+  assert.equal(
+    videoOutputProfileSchema.parse({
+      width: 1080,
+      height: 1920,
+      fps: 30,
+      format: 'mp4',
+      quality: 'standard',
+    }).fps,
+    30,
+  );
+});
+
+test('video export cancellation cleans partial output and preserves a neutral state', async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let cleaned = false;
+  const states: string[] = [];
+  const result = await renderVideoExport(
+    {
+      renderVideo: async () => ({
+        uri: 'file:///partial.mp4',
+        fileName: 'partial.mp4',
+        mimeType: 'video/mp4',
+        width: 1080,
+        height: 1920,
+        durationMs: 1000,
+      }),
+      cleanupPartialFile: async () => {
+        cleaned = true;
+      },
+    },
+    {
+      profile: { width: 1080, height: 1920, fps: 30, format: 'mp4', quality: 'standard' },
+      durationMs: 1000,
+      scenes: [{ id: 'scene', startMs: 0, durationMs: 1000, background: 'solid', animations: [] }],
+    },
+    (state) => states.push(state.status),
+    controller.signal,
+  );
+  assert.equal(result, null);
+  assert.equal(cleaned, true);
+  assert.deepEqual(states, ['cancelled']);
 });

@@ -24,6 +24,15 @@ export const mapHealthWorkout = (input: HealthWorkoutPayload): Workout => {
   const payload = healthWorkoutPayloadSchema.parse(input);
   const activityType = activityMap[payload.activityType.toLowerCase()] ?? 'other';
   const now = new Date().toISOString();
+  const routePoints = payload.route?.points.filter(
+    (point) =>
+      Number.isFinite(point.latitude) &&
+      point.latitude >= -90 &&
+      point.latitude <= 90 &&
+      Number.isFinite(point.longitude) &&
+      point.longitude >= -180 &&
+      point.longitude <= 180,
+  );
   const workout = {
     id: `apple_health:${payload.sourceWorkoutId}`,
     source: 'apple_health' as const,
@@ -43,10 +52,12 @@ export const mapHealthWorkout = (input: HealthWorkoutPayload): Workout => {
     averagePaceSecondsPerKm: averagePace(payload.distanceMeters, payload.durationSeconds),
     route: payload.route
       ? {
+          schemaVersion: 1,
           id: payload.route.id,
-          pointCount: payload.route.pointCount ?? payload.route.points.length,
+          sourceRouteId: payload.route.sourceRouteId ?? payload.route.id,
+          pointCount: routePoints?.length ?? 0,
           distanceMeters: payload.route.distanceMeters ?? null,
-          points: payload.route.points,
+          points: routePoints ?? [],
         }
       : null,
     importedAt: now,

@@ -59,6 +59,25 @@ export class LocalWorkoutRepository implements WorkoutRepository {
     for (const workout of validateWorkouts(workouts)) this.workouts.set(this.key(workout), workout);
     await saveWorkouts([...this.workouts.values()]);
   }
+
+  async deleteWorkout(id: string) {
+    await this.hydrated;
+    const workout = [...this.workouts.values()].find((item) => item.id === id);
+    if (!workout) return false;
+    this.workouts.delete(this.key(workout));
+    await saveWorkouts([...this.workouts.values()]);
+    return true;
+  }
+
+  async deleteWorkoutsBySource(source: Workout['source']) {
+    await this.hydrated;
+    const keys = [...this.workouts.values()]
+      .filter((workout) => workout.source === source)
+      .map((workout) => this.key(workout));
+    keys.forEach((key) => this.workouts.delete(key));
+    if (keys.length > 0) await saveWorkouts([...this.workouts.values()]);
+    return keys.length;
+  }
 }
 
 export const workoutRepository = new LocalWorkoutRepository();

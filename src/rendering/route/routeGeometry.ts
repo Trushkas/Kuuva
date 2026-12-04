@@ -1,6 +1,13 @@
 export type RoutePoint = { latitude: number; longitude: number; elapsedMs?: number | null };
 export type RenderPoint = { x: number; y: number };
 
+export type RouteBounds = {
+  minLatitude: number;
+  maxLatitude: number;
+  minLongitude: number;
+  maxLongitude: number;
+};
+
 export function validateRoute(points: readonly RoutePoint[]) {
   return points.filter(
     (point) =>
@@ -48,10 +55,44 @@ export function simplifyRoute(points: readonly RoutePoint[], tolerance = 0.00001
   return simplifySegment(validateRoute(points), tolerance);
 }
 
+export function routeBounds(points: readonly RoutePoint[]): RouteBounds | null {
+  const valid = validateRoute(points);
+  if (valid.length === 0) return null;
+  return {
+    minLatitude: Math.min(...valid.map((point) => point.latitude)),
+    maxLatitude: Math.max(...valid.map((point) => point.latitude)),
+    minLongitude: Math.min(...valid.map((point) => point.longitude)),
+    maxLongitude: Math.max(...valid.map((point) => point.longitude)),
+  };
+}
+
+export function routeDistanceMeters(points: readonly RoutePoint[]) {
+  const valid = validateRoute(points);
+  return valid.slice(1).reduce((total, point, index) => {
+    const previous = valid[index]!;
+    const latitude1 = (previous.latitude * Math.PI) / 180;
+    const latitude2 = (point.latitude * Math.PI) / 180;
+    const deltaLatitude = latitude2 - latitude1;
+    const deltaLongitude = ((point.longitude - previous.longitude) * Math.PI) / 180;
+    const a =
+      Math.sin(deltaLatitude / 2) ** 2 +
+      Math.cos(latitude1) * Math.cos(latitude2) * Math.sin(deltaLongitude / 2) ** 2;
+    return total + 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }, 0);
+}
+
 export function projectRoute(points: readonly RoutePoint[], padding = 0.08): RenderPoint[] {
   const valid = validateRoute(points);
   if (valid.length === 0) return [];
-  const longitudes = valid.map((point) => point.longitude);
+  const longitudes = valid.reduce<number[]>((result, point, index) => {
+    if (index === 0) return [point.longitude];
+    const previous = result[index - 1]!;
+    let longitude = point.longitude;
+    while (longitude - previous > 180) longitude -= 360;
+    while (longitude - previous < -180) longitude += 360;
+    result.push(longitude);
+    return result;
+  }, []);
   const latitudes = valid.map((point) => point.latitude);
   const minX = Math.min(...longitudes);
   const maxX = Math.max(...longitudes);
@@ -60,8 +101,8 @@ export function projectRoute(points: readonly RoutePoint[], padding = 0.08): Ren
   const width = Math.max(maxX - minX, 0.000001);
   const height = Math.max(maxY - minY, 0.000001);
   const scale = 1 - padding * 2;
-  return valid.map((point) => ({
-    x: padding + ((point.longitude - minX) / width) * scale,
+  return valid.map((point, index) => ({
+    x: padding + ((longitudes[index]! - minX) / width) * scale,
     y: 1 - padding - ((point.latitude - minY) / height) * scale,
   }));
 }

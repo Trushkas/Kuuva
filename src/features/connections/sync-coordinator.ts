@@ -12,6 +12,7 @@ export async function syncWorkoutSource(
   repository: WritableWorkoutRepository,
   mapper: Parameters<typeof connectHealthSource>[2],
   now = new Date(),
+  signal?: AbortSignal,
 ) {
   const current = getConnectionState(sourceName);
   if (activeSources.has(sourceName) || current.syncStatus === 'syncing') {
@@ -24,7 +25,7 @@ export async function syncWorkoutSource(
     lastErrorMessage: null,
   });
   try {
-    const result = await connectHealthSource(source, repository, mapper, sourceName, now);
+    const result = await connectHealthSource(source, repository, mapper, sourceName, now, signal);
     if (result.status === 'imported') {
       setConnectionState(sourceName, {
         availability: 'available',

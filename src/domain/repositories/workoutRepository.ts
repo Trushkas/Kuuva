@@ -16,4 +16,6 @@ export interface WorkoutRepository {
 
 export type WritableWorkoutRepository = WorkoutRepository & {
   upsertWorkouts(workouts: readonly Workout[]): Promise<void>;
+  deleteWorkout(id: string): Promise<boolean>;
+  deleteWorkoutsBySource(source: Workout['source']): Promise<number>;
 };

@@ -25,6 +25,15 @@ export const mapHealthConnectWorkout = (input: HealthWorkoutPayload): Workout =>
   const payload = healthWorkoutPayloadSchema.parse(input);
   const activityType = exerciseTypeMap[payload.activityType.toLowerCase()] ?? 'other';
   const now = new Date().toISOString();
+  const routePoints = payload.route?.points.filter(
+    (point) =>
+      Number.isFinite(point.latitude) &&
+      point.latitude >= -90 &&
+      point.latitude <= 90 &&
+      Number.isFinite(point.longitude) &&
+      point.longitude >= -180 &&
+      point.longitude <= 180,
+  );
   return workoutSchema.parse({
     id: `health_connect:${payload.sourceWorkoutId}`,
     source: 'health_connect',
@@ -42,6 +51,16 @@ export const mapHealthConnectWorkout = (input: HealthWorkoutPayload): Workout =>
     maxHeartRateBpm: payload.maxHeartRateBpm ?? null,
     elevationGainMeters: payload.elevationGainMeters ?? null,
     averagePaceSecondsPerKm: pace(payload.distanceMeters, payload.durationSeconds),
+    route: payload.route
+      ? {
+          schemaVersion: 1,
+          id: payload.route.id,
+          sourceRouteId: payload.route.sourceRouteId ?? payload.route.id,
+          pointCount: routePoints?.length ?? 0,
+          distanceMeters: payload.route.distanceMeters ?? null,
+          points: routePoints ?? [],
+        }
+      : null,
     importedAt: now,
     updatedAt: now,
   });

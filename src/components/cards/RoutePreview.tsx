@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '@/src/design-system/theme';
-import { projectRoute, simplifyRoute } from '@/src/rendering/route/routeGeometry';
+import { projectRoute, routeBounds, simplifyRoute } from '@/src/rendering/route/routeGeometry';
 
 type RoutePreviewProps = {
   points: readonly { latitude: number; longitude: number }[];
@@ -9,10 +10,48 @@ type RoutePreviewProps = {
 };
 
 export function RoutePreview({ points, pointCount }: RoutePreviewProps) {
-  const projected = projectRoute(simplifyRoute(points));
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [fitVersion, setFitVersion] = useState(0);
+  const simplified = useMemo(() => simplifyRoute(points), [points]);
+  const projected = useMemo(
+    () => projectRoute(simplified, fitVersion % 2 === 0 ? 0.08 : 0.12),
+    [fitVersion, simplified],
+  );
+  const bounds = routeBounds(points);
+  const canDrawMap = simplified.length >= 2 && projected.length >= 2;
   return (
     <View accessibilityLabel="Workout route preview" style={styles.container}>
-      <View style={styles.canvas}>
+      <View
+        onLayout={(event) =>
+          setSize({
+            width: event.nativeEvent.layout.width,
+            height: event.nativeEvent.layout.height,
+          })
+        }
+        style={styles.canvas}
+      >
+        {canDrawMap && size.width > 0
+          ? projected.slice(1).map((point, index) => {
+              const previous = projected[index]!;
+              const dx = (point.x - previous.x) * size.width;
+              const dy = (point.y - previous.y) * size.height;
+              const length = Math.hypot(dx, dy);
+              return (
+                <View
+                  key={`segment-${index}`}
+                  style={[
+                    styles.segment,
+                    {
+                      left: ((point.x + previous.x) / 2) * size.width - length / 2,
+                      top: ((point.y + previous.y) / 2) * size.height - 1.5,
+                      transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }],
+                      width: length,
+                    },
+                  ]}
+                />
+              );
+            })
+          : null}
         {projected.map((point, index) => (
           <View
             key={`${point.x}-${point.y}-${index}`}
@@ -38,10 +77,27 @@ export function RoutePreview({ points, pointCount }: RoutePreviewProps) {
             ]}
           />
         ) : null}
+        {!canDrawMap ? (
+          <Text style={styles.empty}>Not enough valid GPS points to draw a route.</Text>
+        ) : null}
       </View>
-      <Text style={styles.caption}>
-        GPS route · {pointCount ?? points.length} points · start and finish shown
-      </Text>
+      <View style={styles.footer}>
+        <Text style={styles.caption}>
+          {bounds
+            ? `Local vector route · ${pointCount ?? points.length} points`
+            : 'Route unavailable'}
+        </Text>
+        {canDrawMap ? (
+          <Pressable
+            accessibilityLabel="Fit route to preview"
+            accessibilityRole="button"
+            onPress={() => setFitVersion((value) => value + 1)}
+            style={styles.fitButton}
+          >
+            <Text style={styles.fitText}>Fit route</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -66,6 +122,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 6,
   },
+  segment: { backgroundColor: colors.primary, height: 3, position: 'absolute' },
   start: {
     backgroundColor: colors.primaryDark,
     borderColor: colors.white,
@@ -88,5 +145,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 14,
   },
-  caption: { color: colors.muted, fontSize: typography.caption.fontSize, marginTop: spacing.xs },
+  empty: {
+    color: colors.muted,
+    fontSize: typography.caption.fontSize,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    textAlign: 'center',
+    top: 64,
+  },
+  footer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.xs,
+  },
+  caption: { color: colors.muted, flex: 1, fontSize: typography.caption.fontSize },
+  fitButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  fitText: { color: colors.primary, fontSize: typography.caption.fontSize, fontWeight: '800' },
 });

@@ -16,7 +16,13 @@ export async function connectHealthSource(
   mapWorkouts: typeof mapHealthWorkouts = mapHealthWorkouts,
   providerName = 'Apple Health',
   now = new Date(),
+  signal?: AbortSignal,
 ): Promise<ConnectionResult> {
+  const throwIfCancelled = () => {
+    if (signal?.aborted)
+      throw new HealthSourceError('WORKOUT_SYNC_INTERRUPTED', 'Workout sync was cancelled.');
+  };
+  if (signal?.aborted) return { status: 'failed', message: 'Workout sync was cancelled.' };
   const availability = await source.getAvailability();
   if (availability === 'unsupported' || availability === 'unavailable')
     return { status: 'unavailable' };
@@ -38,14 +44,19 @@ export async function connectHealthSource(
     };
   }
 
+  if (signal?.aborted) return { status: 'failed', message: 'Workout sync was cancelled.' };
+
   try {
+    throwIfCancelled();
     const page = await source.queryWorkouts({
       startDate: new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000).toISOString(),
       endDate: now.toISOString(),
       limit: 100,
     });
+    throwIfCancelled();
     if (page.workouts.length === 0) return { status: 'empty' };
     const workouts = mapWorkouts(page.workouts);
+    throwIfCancelled();
     await repository.upsertWorkouts(workouts);
     return { status: 'imported', count: workouts.length };
   } catch (error) {
@@ -61,4 +72,5 @@ export const connectAppleHealth = (
   source: HealthDataSource,
   repository: WritableWorkoutRepository,
   now?: Date,
-) => connectHealthSource(source, repository, mapHealthWorkouts, 'Apple Health', now);
+  signal?: AbortSignal,
+) => connectHealthSource(source, repository, mapHealthWorkouts, 'Apple Health', now, signal);

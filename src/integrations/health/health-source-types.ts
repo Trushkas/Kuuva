@@ -51,14 +51,15 @@ export type WorkoutQueryOptions = {
 };
 
 export const healthRoutePointSchema = z.object({
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
+  latitude: z.number(),
+  longitude: z.number(),
   timestamp: z.string().datetime({ offset: true }).nullable().optional(),
   elevationMeters: z.number().nullable().optional(),
 });
 
 export const healthRouteSchema = z.object({
   id: z.string().min(1),
+  sourceRouteId: z.string().min(1).optional(),
   pointCount: z.number().int().nonnegative().nullable().optional(),
   distanceMeters: z.number().nonnegative().nullable().optional(),
   points: z.array(healthRoutePointSchema),

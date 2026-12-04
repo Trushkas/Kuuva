@@ -22,7 +22,9 @@ export const activityTypes = [
 export type ActivityType = (typeof activityTypes)[number];
 
 export const workoutRouteReferenceSchema = z.object({
+  schemaVersion: z.number().int().positive().optional(),
   id: z.string().min(1),
+  sourceRouteId: z.string().min(1).nullable().optional(),
   pointCount: z.number().int().nonnegative().nullable().optional(),
   distanceMeters: z.number().nonnegative().nullable().optional(),
   points: z

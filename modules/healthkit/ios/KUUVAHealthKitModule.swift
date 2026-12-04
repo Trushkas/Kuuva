@@ -147,11 +147,18 @@ public class KUUVAHealthKitModule: Module {
       total + pair.0.distance(from: pair.1)
     }
 
+    let maxRoutePoints = 1200
+    let stride = max(1, Int(ceil(Double(locations.count) / Double(maxRoutePoints))))
+    let sampledLocations = locations.enumerated().compactMap { index, location in
+      index % stride == 0 || index == locations.count - 1 ? location : nil
+    }
+
     return [
       "id": route.uuid.uuidString,
+      "sourceRouteId": route.uuid.uuidString,
       "pointCount": locations.count,
       "distanceMeters": routeDistance,
-      "points": locations.map { location in
+      "points": sampledLocations.map { location in
         [
           "latitude": location.coordinate.latitude,
           "longitude": location.coordinate.longitude,

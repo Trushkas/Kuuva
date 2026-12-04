@@ -1,10 +1,14 @@
 import { Platform, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { AppCard } from '@/src/components/cards/AppCard';
 import { Screen } from '@/src/components/layout/Screen';
 import { colors, spacing, typography } from '@/src/design-system/theme';
+import { getConnectionState } from '@/src/state/healthConnectionStore';
 
 export default function SettingsScreen() {
+  const source = Platform.OS === 'ios' ? 'apple_health' : 'health_connect';
+  const connection = getConnectionState(source);
   return (
     <Screen>
       <Text style={styles.eyebrow}>KUUVA</Text>
@@ -20,6 +24,15 @@ export default function SettingsScreen() {
             {Platform.OS === 'ios'
               ? 'Connect Apple Health from onboarding to import completed workouts locally.'
               : 'Health Connect integration is planned for the Android native phase.'}
+          </Text>
+          <Text style={styles.syncStatus}>
+            Sync status: {connection.syncStatus}
+            {connection.lastSuccessfulSyncAt
+              ? ` · Last sync ${new Date(connection.lastSuccessfulSyncAt).toLocaleString()}`
+              : ''}
+          </Text>
+          <Text onPress={() => router.push('/(onboarding)/connect-source')} style={styles.action}>
+            Review connection
           </Text>
         </AppCard>
         <AppCard>
@@ -77,5 +90,16 @@ const styles = StyleSheet.create({
     fontSize: typography.secondary.fontSize,
     lineHeight: 20,
     marginTop: spacing.xs,
+  },
+  syncStatus: {
+    color: colors.subtle,
+    fontSize: typography.caption.fontSize,
+    marginTop: spacing.sm,
+  },
+  action: {
+    color: colors.primary,
+    fontSize: typography.caption.fontSize,
+    fontWeight: '800',
+    marginTop: spacing.md,
   },
 });

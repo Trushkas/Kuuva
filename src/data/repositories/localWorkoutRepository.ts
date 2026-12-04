@@ -3,12 +3,19 @@ import type { Workout } from '@/src/domain/models/workout';
 import type { WorkoutQuery, WorkoutRepository } from '@/src/domain/repositories/workoutRepository';
 import { validateWorkouts } from '@/src/domain/rules/workoutValidation';
 import { workoutFixtures } from '@/src/data/fixtures/workouts';
+import { readAppState, saveWorkouts } from '@/src/storage/appStorage';
 
 export class LocalWorkoutRepository implements WorkoutRepository {
   private workouts = new Map<string, Workout>();
+  private hydrated: Promise<void>;
 
   constructor(seed: readonly Workout[] = validateWorkouts(workoutFixtures)) {
     for (const workout of seed) this.workouts.set(this.key(workout), workout);
+    this.hydrated = readAppState().then((state) => {
+      for (const workout of validateWorkouts(state.workouts)) {
+        this.workouts.set(this.key(workout), workout);
+      }
+    });
   }
 
   private key(workout: Workout) {
@@ -16,6 +23,7 @@ export class LocalWorkoutRepository implements WorkoutRepository {
   }
 
   async getWorkouts(query: WorkoutQuery = {}): Promise<Workout[]> {
+    await this.hydrated;
     const search = query.searchText?.trim().toLowerCase();
     const activityTypes = query.activityTypes ?? [];
     const result = [...this.workouts.values()].filter((workout) => {
@@ -42,11 +50,14 @@ export class LocalWorkoutRepository implements WorkoutRepository {
   }
 
   async getWorkoutById(id: string) {
+    await this.hydrated;
     return [...this.workouts.values()].find((workout) => workout.id === id) ?? null;
   }
 
   async upsertWorkouts(workouts: readonly Workout[]) {
+    await this.hydrated;
     for (const workout of validateWorkouts(workouts)) this.workouts.set(this.key(workout), workout);
+    await saveWorkouts([...this.workouts.values()]);
   }
 }
 

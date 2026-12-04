@@ -5,6 +5,7 @@ export const healthAvailabilitySchema = z.enum([
   'unavailable',
   'restricted',
   'unsupported',
+  'update_required',
 ]);
 export type HealthAvailability = z.infer<typeof healthAvailabilitySchema>;
 
@@ -16,6 +17,11 @@ export const healthErrorCodes = [
   'HEALTHKIT_QUERY_FAILED',
   'HEALTHKIT_MAPPING_FAILED',
   'HEALTHKIT_BRIDGE_ERROR',
+  'HEALTH_CONNECT_UNAVAILABLE',
+  'HEALTH_CONNECT_INSTALL_REQUIRED',
+  'HEALTH_CONNECT_UPDATE_REQUIRED',
+  'HEALTH_CONNECT_PERMISSION_DENIED',
+  'HEALTH_CONNECT_QUERY_FAILED',
   'WORKOUT_PERSISTENCE_FAILED',
   'WORKOUT_SYNC_INTERRUPTED',
 ] as const;

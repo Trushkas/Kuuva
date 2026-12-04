@@ -9,14 +9,15 @@
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "format": "prettier --write app src tests *.js *.json README.md docs/decisions/0001-project-foundation.md docs/phase-1-handoff.md docs/phase-2-handoff.md docs/phase-4-handoff.md docs/phase-5-handoff.md",
-    "format:check": "prettier --check app src tests *.js *.json README.md docs/decisions/0001-project-foundation.md docs/phase-1-handoff.md docs/phase-2-handoff.md docs/phase-4-handoff.md docs/phase-5-handoff.md",
+    "format": "prettier --write app src tests *.js *.json README.md docs/decisions/0001-project-foundation.md docs/phase-1-handoff.md docs/phase-2-handoff.md docs/phase-4-handoff.md docs/phase-5-handoff.md docs/phase-6-handoff.md docs/phase-7-handoff.md",
+    "format:check": "prettier --check app src tests *.js *.json README.md docs/decisions/0001-project-foundation.md docs/phase-1-handoff.md docs/phase-2-handoff.md docs/phase-4-handoff.md docs/phase-5-handoff.md docs/phase-6-handoff.md docs/phase-7-handoff.md",
     "test": "tsx --test tests/*.test.ts tests/*.test.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",
     "@react-navigation/native": "^7.1.6",
     "@kuuva/healthkit": "workspace:*",
+    "@kuuva/health-connect": "workspace:*",
     "expo": "^54.0.0",
     "expo-constants": "^18.0.0",
     "expo-file-system": "~19.0.24",

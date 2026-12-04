@@ -10,14 +10,22 @@ export type ConnectionResult =
   | { status: 'restricted' }
   | { status: 'failed'; message: string };
 
-export async function connectAppleHealth(
+export async function connectHealthSource(
   source: HealthDataSource,
   repository: WritableWorkoutRepository,
+  mapWorkouts: typeof mapHealthWorkouts = mapHealthWorkouts,
+  providerName = 'Apple Health',
   now = new Date(),
 ): Promise<ConnectionResult> {
   const availability = await source.getAvailability();
   if (availability === 'unsupported' || availability === 'unavailable')
     return { status: 'unavailable' };
+  if (availability === 'update_required') {
+    return {
+      status: 'failed',
+      message: `${providerName} needs an update before KUUVA can connect.`,
+    };
+  }
   if (availability === 'restricted') return { status: 'restricted' };
 
   const permission = await source.requestWorkoutReadAccess();
@@ -26,7 +34,7 @@ export async function connectAppleHealth(
   if (permission.status === 'failed') {
     return {
       status: 'failed',
-      message: permission.message ?? 'Apple Health access could not be requested.',
+      message: permission.message ?? `${providerName} access could not be requested.`,
     };
   }
 
@@ -37,11 +45,20 @@ export async function connectAppleHealth(
       limit: 100,
     });
     if (page.workouts.length === 0) return { status: 'empty' };
-    const workouts = mapHealthWorkouts(page.workouts);
+    const workouts = mapWorkouts(page.workouts);
     await repository.upsertWorkouts(workouts);
     return { status: 'imported', count: workouts.length };
   } catch (error) {
     if (error instanceof HealthSourceError) return { status: 'failed', message: error.message };
-    return { status: 'failed', message: 'Apple Health workouts could not be imported. Try again.' };
+    return {
+      status: 'failed',
+      message: `${providerName} workouts could not be imported. Try again.`,
+    };
   }
 }
+
+export const connectAppleHealth = (
+  source: HealthDataSource,
+  repository: WritableWorkoutRepository,
+  now?: Date,
+) => connectHealthSource(source, repository, mapHealthWorkouts, 'Apple Health', now);

@@ -1,0 +1,19 @@
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+group = 'com.trush.kuuva.healthconnect'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.kuuvahealthconnect'
+  compileSdk 36
+
+  defaultConfig {
+    minSdk 26
+  }
+}
+
+dependencies {
+  implementation project(':expo-modules-core')
+  implementation 'androidx.health.connect:connect-client:1.1.0-alpha12'
+}

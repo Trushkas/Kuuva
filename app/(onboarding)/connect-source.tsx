@@ -8,8 +8,12 @@ import { AppHeader } from '@/src/components/layout/AppHeader';
 import { Screen } from '@/src/components/layout/Screen';
 import { colors, spacing, typography } from '@/src/design-system/theme';
 import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
-import { connectAppleHealth } from '@/src/features/connections/connection-coordinator';
+import { syncWorkoutSource } from '@/src/features/connections/sync-coordinator';
+import { mapHealthConnectWorkouts } from '@/src/integrations/health/health-connect-workout-mapper';
+import { healthConnectDataSource } from '@/src/integrations/health/health-connect-module';
 import { nativeHealthDataSource } from '@/src/integrations/health/healthkit-module';
+import { mapHealthWorkouts } from '@/src/integrations/health/healthkit-workout-mapper';
+import { completeOnboarding } from '@/src/storage/appStorage';
 
 const platformSource = Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect';
 
@@ -19,9 +23,16 @@ export default function ConnectSourceScreen() {
   const connect = async () => {
     setIsConnecting(true);
     setStatus(null);
-    const result = await connectAppleHealth(nativeHealthDataSource, workoutRepository);
+    const isIos = Platform.OS === 'ios';
+    const result = await syncWorkoutSource(
+      isIos ? 'apple_health' : 'health_connect',
+      isIos ? nativeHealthDataSource : healthConnectDataSource,
+      workoutRepository,
+      isIos ? mapHealthWorkouts : mapHealthConnectWorkouts,
+    );
     setIsConnecting(false);
     if (result.status === 'imported') {
+      await completeOnboarding();
       router.replace('/(tabs)/workouts');
       return;
     }
@@ -31,7 +42,7 @@ export default function ConnectSourceScreen() {
       );
     } else if (result.status === 'unavailable' || result.status === 'restricted') {
       setStatus(
-        'Apple Health is unavailable in this device configuration. You can still explore KUUVA.',
+        `${platformSource} is unavailable in this device configuration. You can still explore KUUVA.`,
       );
     } else {
       setStatus(result.message);
@@ -66,7 +77,10 @@ export default function ConnectSourceScreen() {
         />
         <SecondaryButton
           label="I’ll do this later"
-          onPress={() => router.replace('/(tabs)/home')}
+          onPress={async () => {
+            await completeOnboarding();
+            router.replace('/(tabs)/home');
+          }}
         />
       </View>
     </Screen>

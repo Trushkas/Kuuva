@@ -13,6 +13,12 @@ import { activityTypes, type ActivityType, type Workout } from '@/src/domain/mod
 import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
 import { WorkoutRow } from '@/src/features/workouts/WorkoutRow';
 import { formatWorkoutDate } from '@/src/utils/workoutFormat';
+import { syncWorkoutSource } from '@/src/features/connections/sync-coordinator';
+import { healthConnectDataSource } from '@/src/integrations/health/health-connect-module';
+import { nativeHealthDataSource } from '@/src/integrations/health/healthkit-module';
+import { mapHealthConnectWorkouts } from '@/src/integrations/health/health-connect-workout-mapper';
+import { mapHealthWorkouts } from '@/src/integrations/health/healthkit-workout-mapper';
+import { Platform } from 'react-native';
 
 type LibraryState =
   { status: 'loading' } | { status: 'ready'; workouts: Workout[] } | { status: 'error' };
@@ -28,6 +34,17 @@ export default function WorkoutsScreen() {
       .getWorkouts()
       .then((workouts) => setState({ status: 'ready', workouts }))
       .catch(() => setState({ status: 'error' }));
+  };
+  const refresh = async () => {
+    const isIos = Platform.OS === 'ios';
+    setState({ status: 'loading' });
+    await syncWorkoutSource(
+      isIos ? 'apple_health' : 'health_connect',
+      isIos ? nativeHealthDataSource : healthConnectDataSource,
+      workoutRepository,
+      isIos ? mapHealthWorkouts : mapHealthConnectWorkouts,
+    );
+    await load();
   };
   useFocusEffect(useCallback(load, []));
   const filteredWorkouts = useMemo(() => {
@@ -56,6 +73,10 @@ export default function WorkoutsScreen() {
       <Text style={styles.eyebrow}>YOUR LIBRARY</Text>
       <Text style={styles.title}>Workouts</Text>
       <Text style={styles.subtitle}>Choose a completed workout to start creating.</Text>
+      <Pressable accessibilityRole="button" onPress={refresh} style={styles.refreshButton}>
+        <Ionicons color={colors.primary} name="refresh-outline" size={17} />
+        <Text style={styles.refreshText}>Refresh connected workouts</Text>
+      </Pressable>
       <View style={styles.search}>
         <Ionicons color={colors.subtle} name="search" size={19} />
         <TextInput
@@ -175,6 +196,13 @@ const styles = StyleSheet.create({
   filterText: { color: colors.muted, fontSize: typography.caption.fontSize, fontWeight: '700' },
   activeFilterText: { color: colors.white },
   list: { marginTop: spacing.sm },
+  refreshButton: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginTop: spacing.md,
+  },
+  refreshText: { color: colors.primary, fontSize: typography.caption.fontSize, fontWeight: '800' },
   groupLabel: {
     color: colors.ink,
     fontSize: typography.sectionTitle.fontSize,

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import { usePreventRemove } from '@react-navigation/native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NativeRouteMap } from '@/src/components/cards/NativeRouteMap';
@@ -24,10 +25,16 @@ import {
 } from '@/src/utils/workoutFormat';
 
 export default function WorkoutDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, origin } = useLocalSearchParams<{ id: string; origin?: 'home' | 'workouts' }>();
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [showAllSplits, setShowAllSplits] = useState(false);
+  const goBackToOrigin = useCallback(() => {
+    router.replace(origin === 'home' ? '/(tabs)/home' : '/(tabs)/workouts');
+  }, [origin]);
+  usePreventRemove(Boolean(id), () => {
+    goBackToOrigin();
+  });
   useEffect(() => {
     if (!id) {
       setState('missing');
@@ -114,7 +121,7 @@ export default function WorkoutDetailScreen() {
             accessibilityLabel="Go back"
             accessibilityRole="button"
             hitSlop={12}
-            onPress={() => router.back()}
+            onPress={goBackToOrigin}
             style={styles.headerButton}
           >
             <Ionicons color={colors.ink} name="chevron-back" size={28} />
@@ -134,7 +141,10 @@ export default function WorkoutDetailScreen() {
         <PrimaryButton
           label="Create Story   →"
           onPress={() =>
-            router.push({ pathname: '/(tabs)/templates', params: { workoutId: workout.id } })
+            router.push({
+              pathname: '/(tabs)/workout/templates',
+              params: { workoutId: workout.id, origin },
+            })
           }
           style={styles.createButton}
         />

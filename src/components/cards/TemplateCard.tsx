@@ -7,7 +7,6 @@ import { colors, spacing, typography } from '@/src/design-system/theme';
 export function TemplateCard({
   template,
   compatible,
-  reason,
   onPress,
   displayName,
   selected = false,
@@ -22,12 +21,6 @@ export function TemplateCard({
   previewImage?: ImageSourcePropType;
 }) {
   const background = template.background.value.split('|')[0] ?? colors.primary;
-  const pack =
-    template.id === 'training-session'
-      ? 'Gym'
-      : template.id === 'distance-focus'
-        ? 'Dynamic'
-        : 'Minimal';
   return (
     <Pressable
       accessibilityLabel={`${template.name}${compatible ? '' : ', unavailable for this workout'}`}
@@ -37,12 +30,11 @@ export function TemplateCard({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        selected && styles.selected,
         pressed && styles.pressed,
         !compatible && styles.disabled,
       ]}
     >
-      <View style={[styles.preview, { backgroundColor: background }]}>
+      <View style={[styles.preview, { backgroundColor: background }, selected && styles.selected]}>
         {previewImage ? (
           <Image
             accessibilityIgnoresInvertColors
@@ -66,26 +58,9 @@ export function TemplateCard({
         )}
       </View>
       <View style={styles.body}>
-        <View style={styles.nameRow}>
-          <Text numberOfLines={1} style={styles.name}>
-            {displayName ?? template.name}
-          </Text>
-          <Ionicons
-            color={compatible ? colors.primary : colors.subtle}
-            name={compatible ? 'chevron-forward' : 'lock-closed-outline'}
-            size={16}
-          />
-        </View>
-        <Text numberOfLines={2} style={styles.description}>
-          {template.description}
+        <Text numberOfLines={1} style={styles.name}>
+          {displayName ?? template.name}
         </Text>
-        <View style={styles.metaRow}>
-          <Text style={styles.pack}>{pack}</Text>
-          <Text style={styles.meta}>
-            {template.outputModes.includes('static') ? 'Static' : 'Video'}
-          </Text>
-        </View>
-        {!compatible && reason ? <Text style={styles.warning}>{reason}</Text> : null}
       </View>
     </Pressable>
   );
@@ -93,19 +68,22 @@ export function TemplateCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 18,
-    borderWidth: 1,
     flexBasis: '31%',
     flexGrow: 1,
     maxWidth: '32%',
-    overflow: 'hidden',
   },
-  selected: { borderColor: colors.primary, borderWidth: 2 },
+  selected: { borderColor: colors.primary, borderWidth: 3 },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.62 },
-  preview: { aspectRatio: 0.66, justifyContent: 'space-between', padding: spacing.sm },
+  preview: {
+    aspectRatio: 0.66,
+    borderColor: 'transparent',
+    borderRadius: 18,
+    borderWidth: 0,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    padding: spacing.sm,
+  },
   previewImage: { ...StyleSheet.absoluteFillObject, height: undefined, width: undefined },
   previewEyebrow: { color: colors.warm, fontSize: 9, fontWeight: '900', letterSpacing: 1.3 },
   previewTitle: { color: colors.white, fontSize: 15, fontWeight: '900', lineHeight: 18 },
@@ -123,16 +101,13 @@ const styles = StyleSheet.create({
     top: 7,
     width: 30,
   },
-  body: { paddingHorizontal: 4, paddingVertical: spacing.sm },
-  nameRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  name: { color: colors.ink, flex: 1, fontSize: typography.secondary.fontSize, fontWeight: '800' },
-  description: {
-    color: colors.muted,
-    fontSize: typography.caption.fontSize,
-    lineHeight: 16,
-    marginTop: 4,
+  body: { paddingTop: spacing.sm },
+  name: {
+    color: colors.ink,
+    fontSize: typography.secondary.fontSize,
+    fontWeight: '800',
+    textAlign: 'center',
   },
-  metaRow: { display: 'none' },
   pack: {
     backgroundColor: colors.lilac,
     borderRadius: 999,
@@ -144,5 +119,4 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   meta: { color: colors.subtle, fontSize: 10, fontWeight: '700' },
-  warning: { color: colors.danger, fontSize: 10, lineHeight: 14, marginTop: spacing.xs },
 });

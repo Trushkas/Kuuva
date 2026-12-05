@@ -61,7 +61,10 @@ export default function HomeScreen() {
                   <WorkoutRow
                     key={workout.id}
                     onPress={() =>
-                      router.push({ pathname: '/(tabs)/workout/[id]', params: { id: workout.id } })
+                      router.replace({
+                        pathname: '/(tabs)/workout/[id]',
+                        params: { id: workout.id, origin: 'home' },
+                      })
                     }
                     workout={workout}
                   />

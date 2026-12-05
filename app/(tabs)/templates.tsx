@@ -21,6 +21,7 @@ type Pack = 'All' | 'Cinematic' | 'Stats' | 'Minimal' | 'Dynamic';
 
 export default function TemplateSelectionScreen() {
   const { workoutId } = useLocalSearchParams<{ workoutId: string }>();
+  const returnToWorkout = () => (workoutId ? router.back() : router.replace('/(tabs)/workouts'));
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [templates, setTemplates] = useState<TemplateDefinition[]>([]);
@@ -53,7 +54,7 @@ export default function TemplateSelectionScreen() {
   if (state === 'error' || !workout)
     return (
       <Screen>
-        <ErrorState onRetry={() => router.back()} />
+        <ErrorState onRetry={returnToWorkout} />
       </Screen>
     );
   const metadata = activityMetadata[workout.activityType];
@@ -107,12 +108,33 @@ export default function TemplateSelectionScreen() {
     <Screen
       fixedHeader={
         <View style={styles.header}>
-          <Pressable accessibilityLabel="Go back" onPress={() => router.back()} style={styles.back}>
+          <Pressable accessibilityLabel="Go back" onPress={returnToWorkout} style={styles.back}>
             <Ionicons color={colors.ink} name="chevron-back" size={28} />
           </Pressable>
           <Text style={styles.headerTitle}>Choose a Template</Text>
           <View style={styles.headerSpacer} />
         </View>
+      }
+      fixedFooter={
+        <Pressable
+          accessibilityRole="button"
+          disabled={!selected}
+          onPress={() =>
+            selected?.template &&
+            router.push({
+              pathname: '/(tabs)/editor',
+              params: {
+                workoutId: workout.id,
+                templateId: selected.template.id,
+                visualTemplateId: selected.id,
+              },
+            })
+          }
+          style={styles.useButton}
+        >
+          <Text style={styles.useButtonText}>Use This Template</Text>
+          <Ionicons color={colors.white} name="arrow-forward" size={24} />
+        </Pressable>
       }
     >
       <View style={styles.context}>
@@ -164,21 +186,6 @@ export default function TemplateSelectionScreen() {
           })}
         </View>
       )}
-      <Pressable
-        accessibilityRole="button"
-        disabled={!selected}
-        onPress={() =>
-          selected?.template &&
-          router.push({
-            pathname: '/(tabs)/editor',
-            params: { workoutId: workout.id, templateId: selected.template.id },
-          })
-        }
-        style={styles.useButton}
-      >
-        <Text style={styles.useButtonText}>Use This Template</Text>
-        <Ionicons color={colors.white} name="arrow-forward" size={24} />
-      </Pressable>
     </Screen>
   );
 }
@@ -224,8 +231,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     justifyContent: 'center',
-    marginBottom: spacing.lg,
-    marginTop: spacing.xl,
+    marginBottom: 0,
+    marginTop: 0,
     minHeight: 58,
   },
   useButtonText: { color: colors.white, fontSize: 19, fontWeight: '800' },

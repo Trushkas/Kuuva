@@ -64,9 +64,9 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="templates" options={{ href: null }} />
-      <Tabs.Screen name="editor" options={{ href: null }} />
-      <Tabs.Screen name="export" options={{ href: null }} />
+      <Tabs.Screen name="templates" options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="editor" options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="export" options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="workout" options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );

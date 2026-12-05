@@ -9,5 +9,5 @@ export function createExportFileName(
   const stamp = `${date.getUTCFullYear()}${String(date.getUTCMonth() + 1).padStart(2, '0')}${String(date.getUTCDate()).padStart(2, '0')}_${String(date.getUTCHours()).padStart(2, '0')}${String(date.getUTCMinutes()).padStart(2, '0')}`;
   const activity = workout.activityType.replace(/[^a-z0-9]+/gi, '_');
   const project = projectId.replace(/[^a-z0-9_-]+/gi, '_').slice(0, 32);
-  return `kuuva_${activity}_${stamp}_${project}.${extension}`;
+  return `mostra_${activity}_${stamp}_${project}.${extension}`;
 }

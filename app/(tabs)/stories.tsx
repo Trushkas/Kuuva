@@ -73,8 +73,7 @@ export default function StoriesScreen() {
     ]);
 
   return (
-    <Screen>
-      <BrandHeader />
+    <Screen fixedHeader={<BrandHeader />}>
       <Text style={styles.title}>My Stories</Text>
       <Text style={styles.subtitle}>
         Keep drafts, exports and favorite progress moments together.

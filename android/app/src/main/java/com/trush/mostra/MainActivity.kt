@@ -1,4 +1,4 @@
-package com.trush.kuuva
+package com.trush.mostra
 
 import android.os.Build
 import android.os.Bundle

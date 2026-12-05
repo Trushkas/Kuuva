@@ -78,6 +78,6 @@ test('Health Connect update-required status is actionable and does not query', a
   );
   assert.deepEqual(result, {
     status: 'failed',
-    message: 'Health Connect needs an update before KUUVA can connect.',
+    message: 'Health Connect needs an update before Mostra can connect.',
   });
 });

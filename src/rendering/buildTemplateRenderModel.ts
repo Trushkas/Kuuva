@@ -11,6 +11,7 @@ import {
   formatPace,
   formatSpeed,
   formatWorkoutDate,
+  getWorkoutDisplayTitle,
 } from '@/src/utils/workoutFormat';
 
 export type RenderedTemplateElement = {
@@ -86,7 +87,7 @@ export function buildTemplateRenderModel({
         ...(element.type === 'metric'
           ? { value: metricValue(workout, element.metric) }
           : element.type === 'title'
-            ? { value: titleOverride ?? workout.title }
+            ? { value: titleOverride ?? getWorkoutDisplayTitle(workout) }
             : element.type === 'activityLabel'
               ? { value: formatWorkoutDate(workout.startDate) }
               : {}),

@@ -8,8 +8,7 @@ import { colors, spacing, typography } from '@/src/design-system/theme';
 
 export default function CreateScreen() {
   return (
-    <Screen>
-      <BrandHeader />
+    <Screen fixedHeader={<BrandHeader />}>
       <View style={styles.content}>
         <Text style={styles.eyebrow}>CREATE</Text>
         <Text style={styles.title}>Turn a workout into a story.</Text>

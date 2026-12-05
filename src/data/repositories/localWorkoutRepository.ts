@@ -4,6 +4,7 @@ import type { WorkoutQuery, WorkoutRepository } from '@/src/domain/repositories/
 import { validateWorkouts } from '@/src/domain/rules/workoutValidation';
 import { workoutFixtures } from '@/src/data/fixtures/workouts';
 import { readAppState, saveWorkouts } from '@/src/storage/appStorage';
+import { getWorkoutDisplayTitle } from '@/src/utils/workoutFormat';
 
 export class LocalWorkoutRepository implements WorkoutRepository {
   private workouts = new Map<string, Workout>();
@@ -29,7 +30,7 @@ export class LocalWorkoutRepository implements WorkoutRepository {
     const result = [...this.workouts.values()].filter((workout) => {
       const matchesSearch =
         !search ||
-        workout.title.toLowerCase().includes(search) ||
+        getWorkoutDisplayTitle(workout).toLowerCase().includes(search) ||
         activityMetadata[workout.activityType].label.toLowerCase().includes(search);
       return (
         matchesSearch &&

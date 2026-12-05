@@ -15,6 +15,14 @@ export function ExportSurface({
   routePoints?: readonly RoutePoint[];
 }) {
   const background = model.background.value.split('|')[0] ?? colors.primary;
+  const numericColor = background.replace('#', '');
+  const red = Number.parseInt(numericColor.slice(0, 2), 16);
+  const green = Number.parseInt(numericColor.slice(2, 4), 16);
+  const blue = Number.parseInt(numericColor.slice(4, 6), 16);
+  const lightBackground =
+    Number.isFinite(red + green + blue) && red * 299 + green * 587 + blue * 114 > 145_000;
+  const textColor = lightBackground ? colors.ink : colors.white;
+  const routeColor = lightBackground ? colors.primary : (model.accentColor ?? colors.warm);
   return (
     <View
       style={[
@@ -22,11 +30,11 @@ export function ExportSurface({
         { backgroundColor: background, aspectRatio: model.canvasWidth / model.canvasHeight },
       ]}
     >
-      {routePoints && animationTimeMs !== undefined && (
+      {routePoints && routePoints.length > 1 && (
         <RouteAnimationOverlay
-          color={model.accentColor ?? colors.warm}
+          color={routeColor}
           points={routePoints}
-          progress={Math.min(1, animationTimeMs / 7_000)}
+          progress={animationTimeMs === undefined ? 1 : Math.min(1, animationTimeMs / 7_000)}
         />
       )}
       <View style={styles.inner}>
@@ -60,15 +68,17 @@ export function ExportSurface({
                 numberOfLines={2}
                 style={[
                   element.styleToken === 'heroMetric'
-                    ? styles.heroValue
+                    ? [styles.heroValue, { color: textColor }]
                     : element.type === 'title'
-                      ? styles.title
+                      ? [styles.title, { color: textColor }]
                       : element.type === 'activityLabel'
-                        ? styles.label
-                        : styles.metric,
-                  element.type !== 'title' && model.accentColor
-                    ? { color: model.accentColor }
-                    : null,
+                        ? [styles.label, { color: textColor }]
+                        : [
+                            styles.metric,
+                            {
+                              color: lightBackground ? textColor : (model.accentColor ?? textColor),
+                            },
+                          ],
                 ]}
               >
                 {element.value}

@@ -1,18 +1,19 @@
 {
   "expo": {
-    "name": "KUUVA",
-    "slug": "kuuva",
+    "name": "Mostra",
+    "slug": "mostra",
+    "icon": "./assets/brand/mostra-route-logo.png",
     "version": "0.1.0",
     "orientation": "portrait",
-    "scheme": "kuuva",
+    "scheme": "mostra",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.trush.kuuva"
+      "bundleIdentifier": "com.trush.mostra"
     },
     "android": {
-      "package": "com.trush.kuuva",
+      "package": "com.trush.mostra",
       "edgeToEdgeEnabled": true
     },
     "plugins": [
@@ -21,7 +22,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow KUUVA to save your exported fitness stories to your photo library."
+          "photosPermission": "Allow Mostra to save your exported fitness stories to your photo library."
         }
       ]
     ],

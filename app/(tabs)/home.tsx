@@ -31,8 +31,7 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <Screen>
-      <BrandHeader onProfile={() => router.push('/(tabs)/settings')} />
+    <Screen fixedHeader={<BrandHeader onProfile={() => router.push('/(tabs)/settings')} />}>
       <View style={styles.header}>
         <Text style={styles.title}>Your fitness stories</Text>
         <Text style={styles.subtitle}>Turn your workouts into something worth sharing.</Text>

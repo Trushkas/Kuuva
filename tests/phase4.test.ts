@@ -12,8 +12,8 @@ import type {
 import type { ExportState, RenderedImageFile } from '@/src/domain/models/export';
 
 const file: RenderedImageFile = {
-  uri: 'file:///tmp/kuuva.png',
-  fileName: 'kuuva_running_20261204_project.png',
+  uri: 'file:///tmp/mostra.png',
+  fileName: 'mostra_running_20261204_project.png',
   mimeType: 'image/png',
   width: 1080,
   height: 1350,
@@ -22,7 +22,7 @@ const file: RenderedImageFile = {
 test('export filename is safe and deterministic', () => {
   assert.equal(
     createExportFileName(workoutFixtures[0]!, 'project/with spaces', 'png'),
-    'kuuva_running_20261203_0112_project_with_spaces.png',
+    'mostra_running_20261203_0112_project_with_spaces.png',
   );
 });
 

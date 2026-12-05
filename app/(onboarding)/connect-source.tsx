@@ -43,7 +43,7 @@ export default function ConnectSourceScreen() {
       );
     } else if (result.status === 'unavailable' || result.status === 'restricted') {
       setStatus(
-        `${platformSource} is unavailable in this device configuration. You can still explore KUUVA.`,
+        `${platformSource} is unavailable in this device configuration. You can still explore Mostra.`,
       );
     } else {
       setStatus(result.message);
@@ -59,7 +59,7 @@ export default function ConnectSourceScreen() {
           </View>
           <Text style={styles.title}>Your workouts are ready.</Text>
           <Text style={styles.body}>
-            KUUVA imported {importedCount} {importedCount === 1 ? 'workout' : 'workouts'} from{' '}
+            Mostra imported {importedCount} {importedCount === 1 ? 'workout' : 'workouts'} from{' '}
             {platformSource}. Pick one to create your first story.
           </Text>
         </View>
@@ -82,13 +82,13 @@ export default function ConnectSourceScreen() {
         </View>
         <Text style={styles.title}>Bring your workouts with you.</Text>
         <Text style={styles.body}>
-          KUUVA can use completed workouts from {platformSource} to help you create your next visual
-          story.
+          Mostra can use completed workouts from {platformSource} to help you create your next
+          visual story.
         </Text>
         <View style={styles.callout}>
           <Text style={styles.calloutTitle}>Read-only and local</Text>
           <Text style={styles.calloutBody}>
-            KUUVA requests completed workout access only. Imported records stay on this device and
+            Mostra requests completed workout access only. Imported records stay on this device and
             are never uploaded.
           </Text>
         </View>

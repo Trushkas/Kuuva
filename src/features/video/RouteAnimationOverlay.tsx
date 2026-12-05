@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   projectRoute,
   routeProgress,
+  simplifyRoute,
   type RoutePoint,
   type RenderPoint,
 } from '@/src/rendering/route/routeGeometry';
@@ -27,18 +28,19 @@ export function RouteAnimationOverlay({
   progress: number;
   color: string;
 }) {
-  const projected = projectRoute(points);
+  const displayPoints = simplifyRoute(points, 0.00005);
+  const projected = projectRoute(displayPoints);
   if (projected.length < 2) return null;
   const visibleCount = Math.max(
     2,
     Math.ceil(projected.length * Math.min(1, Math.max(0, progress))),
   );
   const visible = projected.slice(0, visibleCount);
-  const marker = routeProgress(points, progress);
-  const markerProjected = marker ? (projectRoute([...points, marker]).at(-1) ?? null) : null;
+  const marker = routeProgress(displayPoints, progress);
+  const markerProjected = marker ? (projectRoute([...displayPoints, marker]).at(-1) ?? null) : null;
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.frame]}>
       {visible.slice(1).map((point, index) => (
         <View
           key={`${index}-${point.x}-${point.y}`}
@@ -62,7 +64,25 @@ export function RouteAnimationOverlay({
 }
 
 const styles = StyleSheet.create({
-  route: { height: 3, position: 'absolute', transformOrigin: 'left center' },
+  frame: {
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: 'rgba(112, 81, 185, 0.16)',
+    borderRadius: 28,
+    borderWidth: 1,
+    bottom: '7%',
+    left: '6%',
+    overflow: 'hidden',
+    right: '6%',
+    top: '50%',
+  },
+  route: {
+    borderRadius: 999,
+    height: 3,
+    marginLeft: -1,
+    opacity: 0.78,
+    position: 'absolute',
+    transformOrigin: 'left center',
+  },
   marker: {
     borderColor: '#FFFFFF',
     borderRadius: 9,

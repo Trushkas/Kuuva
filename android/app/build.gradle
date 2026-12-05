@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.trush.kuuva'
+    namespace 'com.trush.mostra'
     defaultConfig {
-        applicationId 'com.trush.kuuva'
+        applicationId 'com.trush.mostra'
         minSdkVersion 26
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

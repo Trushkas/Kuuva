@@ -34,7 +34,7 @@ export const shareAdapter: ShareAdapter = {
       if (!(await Sharing.isAvailableAsync())) return { status: 'unavailable' };
       await Sharing.shareAsync(file.uri, {
         mimeType: file.mimeType,
-        dialogTitle: 'Share your KUUVA story',
+        dialogTitle: 'Share your Mostra story',
         UTI: file.mimeType === 'image/png' ? 'public.png' : 'public.jpeg',
       });
       return { status: 'shared' };

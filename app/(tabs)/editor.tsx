@@ -96,8 +96,10 @@ export default function EditorScreen() {
         : current,
     );
   return (
-    <Screen contentContainerStyle={styles.container}>
-      <AppHeader title="Edit story" onBack={() => router.back()} />
+    <Screen
+      contentContainerStyle={styles.container}
+      fixedHeader={<AppHeader title="Edit story" onBack={() => router.back()} />}
+    >
       {model ? (
         <TemplatePreview model={model} />
       ) : (

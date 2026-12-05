@@ -18,7 +18,7 @@ public class KUUVAVideoExportModule: Module {
       guard !frames.isEmpty else {
         throw NSError(domain: "KUUVAVideoExport", code: 1, userInfo: [NSLocalizedDescriptionKey: "No rendered frames were supplied."])
       }
-      let output = options["outputPath"] as? String ?? FileManager.default.temporaryDirectory.appendingPathComponent("kuuva-(UUID().uuidString).mp4").path
+    let output = options["outputPath"] as? String ?? FileManager.default.temporaryDirectory.appendingPathComponent("kuuva-\(UUID().uuidString).mp4").path
       try encode(frames: frames, outputPath: output, width: width, height: height, fps: fps)
       return ["uri": URL(fileURLWithPath: output).absoluteString, "fileName": URL(fileURLWithPath: output).lastPathComponent, "width": width, "height": height, "fps": fps, "durationMs": Int(Double(frames.count) / Double(fps) * 1000)]
     }
@@ -34,11 +34,14 @@ public class KUUVAVideoExportModule: Module {
     let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32ARGB, kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height])
     guard writer.canAdd(input) else { throw NSError(domain: "KUUVAVideoExport", code: 2, userInfo: [NSLocalizedDescriptionKey: "The video writer could not accept its input."]) }
     writer.add(input)
-    writer.startWriting()
+    guard writer.startWriting() else {
+      throw writer.error ?? NSError(domain: "KUUVAVideoExport", code: 6, userInfo: [NSLocalizedDescriptionKey: "The video writer could not start."])
+    }
     writer.startSession(atSourceTime: .zero)
     for (index, framePath) in frames.enumerated() {
       while !input.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.002) }
-      guard let image = UIImage(contentsOfFile: URL(string: framePath)?.path ?? framePath), let buffer = makeBuffer(image: image, width: width, height: height) else { throw NSError(domain: "KUUVAVideoExport", code: 3, userInfo: [NSLocalizedDescriptionKey: "A rendered video frame could not be loaded."]) }
+      let resolvedPath = URL(string: framePath)?.isFileURL == true ? (URL(string: framePath)?.path ?? framePath) : framePath
+      guard FileManager.default.fileExists(atPath: resolvedPath), let image = UIImage(contentsOfFile: resolvedPath), let buffer = makeBuffer(image: image, width: width, height: height) else { throw NSError(domain: "KUUVAVideoExport", code: 3, userInfo: [NSLocalizedDescriptionKey: "A rendered video frame could not be loaded at \(resolvedPath)."] ) }
       if !adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(index), timescale: CMTimeScale(fps))) { throw writer.error ?? NSError(domain: "KUUVAVideoExport", code: 4, userInfo: [NSLocalizedDescriptionKey: "A video frame could not be encoded."]) }
     }
     input.markAsFinished()

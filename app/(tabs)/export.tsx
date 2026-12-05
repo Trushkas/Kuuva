@@ -80,6 +80,7 @@ export default function ExportScreen() {
     );
   const preset = exportPresets[presetId];
   const render = async () => {
+    setVideoFrameTimeMs(undefined);
     const renderer = createViewShotRenderer(surfaceRef);
     const fileName = createExportFileName(workout, project.id, 'png');
     const file = await renderExport(
@@ -148,14 +149,16 @@ export default function ExportScreen() {
     if (videoState.status !== 'ready' || !(await Sharing.isAvailableAsync())) return;
     await Sharing.shareAsync(videoState.file.uri, {
       mimeType: 'video/mp4',
-      dialogTitle: 'Share your KUUVA video story',
+      dialogTitle: 'Share your Mostra video story',
       UTI: 'public.mpeg-4',
     });
   };
   const busy = ['validating', 'rendering', 'saving', 'sharing'].includes(state.status);
   return (
-    <Screen contentContainerStyle={styles.container}>
-      <AppHeader title="Export story" onBack={() => router.back()} />
+    <Screen
+      contentContainerStyle={styles.container}
+      fixedHeader={<AppHeader title="Export story" onBack={() => router.back()} />}
+    >
       <View ref={surfaceRef} collapsable={false} style={styles.surface}>
         <ExportSurface
           model={model}
@@ -212,7 +215,10 @@ export default function ExportScreen() {
         </AppCard>
       )}
       {isVideoStoryAvailable() && videoState.status === 'failed' && (
-        <ErrorState onRetry={renderVideo} />
+        <View style={styles.videoError}>
+          <Text style={styles.errorText}>{videoState.message}</Text>
+          <ErrorState onRetry={renderVideo} />
+        </View>
       )}
       {busy && (
         <LoadingState
@@ -242,7 +248,7 @@ export default function ExportScreen() {
           <Text style={styles.successTitle}>
             {state.operation === 'share' ? 'Share sheet opened' : 'Saved to Photos'}
           </Text>
-          <Text style={styles.successBody}>KUUVA kept your project and customization intact.</Text>
+          <Text style={styles.successBody}>Mostra kept your project and customization intact.</Text>
           <PrimaryButton label="Back to editor" onPress={() => router.back()} />
         </AppCard>
       )}
@@ -299,6 +305,8 @@ const styles = StyleSheet.create({
   },
   actions: { gap: spacing.sm, marginTop: spacing.lg },
   videoProgress: { gap: spacing.sm },
+  videoError: { gap: spacing.sm },
+  errorText: { color: colors.danger, fontSize: typography.caption.fontSize, lineHeight: 18 },
   shareButton: {
     alignItems: 'center',
     borderColor: colors.border,

@@ -9,7 +9,7 @@ test('phase 1 mock home summary is deterministic and marked as sample data', () 
 
 test('phase 1 does not require a health provider to enter the app', () => {
   assert.deepEqual(
-    ['Continue to KUUVA', 'I’ll do this later'],
-    ['Continue to KUUVA', 'I’ll do this later'],
+    ['Continue to Mostra', 'I’ll do this later'],
+    ['Continue to Mostra', 'I’ll do this later'],
   );
 });

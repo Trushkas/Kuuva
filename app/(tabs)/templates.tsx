@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-import { AppCard } from '@/src/components/cards/AppCard';
 import { TemplateCard } from '@/src/components/cards/TemplateCard';
 import { EmptyState } from '@/src/components/feedback/EmptyState';
 import { ErrorState } from '@/src/components/feedback/ErrorState';
 import { LoadingState } from '@/src/components/feedback/LoadingState';
-import { AppHeader } from '@/src/components/layout/AppHeader';
 import { Screen } from '@/src/components/layout/Screen';
 import { templateRepository } from '@/src/data/repositories/fixtureTemplateRepository';
 import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
@@ -15,7 +14,8 @@ import { activityMetadata } from '@/src/domain/models/activityType';
 import type { TemplateDefinition } from '@/src/domain/models/template';
 import type { Workout } from '@/src/domain/models/workout';
 import { evaluateTemplateCompatibility } from '@/src/domain/rules/templateCompatibility';
-import { colors, spacing, typography } from '@/src/design-system/theme';
+import { colors, radii, spacing, typography } from '@/src/design-system/theme';
+import { getWorkoutDisplayTitle } from '@/src/utils/workoutFormat';
 
 type Pack = 'All' | 'Cinematic' | 'Stats' | 'Minimal' | 'Dynamic';
 
@@ -25,6 +25,7 @@ export default function TemplateSelectionScreen() {
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [templates, setTemplates] = useState<TemplateDefinition[]>([]);
   const [pack, setPack] = useState<Pack>('All');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   useEffect(() => {
     if (!workoutId) {
       setState('error');
@@ -38,6 +39,7 @@ export default function TemplateSelectionScreen() {
         }
         setWorkout(foundWorkout);
         setTemplates(foundTemplates);
+        setSelectedId(foundTemplates[0]?.id ?? null);
         setState('ready');
       })
       .catch(() => setState('error'));
@@ -55,21 +57,68 @@ export default function TemplateSelectionScreen() {
       </Screen>
     );
   const metadata = activityMetadata[workout.activityType];
-  const visibleTemplates = templates.filter((template) => {
-    if (pack === 'All') return true;
-    if (pack === 'Dynamic') return template.id === 'distance-focus';
-    if (pack === 'Stats') return template.id === 'clean-stats';
-    if (pack === 'Minimal') return template.id === 'clean-stats';
-    return false;
-  });
+  const catalogue = [
+    {
+      id: 'cinematic',
+      name: 'Cinematic',
+      previewImage: require('../../assets/templates/mostra-sunrise-run.png'),
+      template: templates.find((item) => item.id === 'distance-focus'),
+      pack: 'Cinematic',
+    },
+    {
+      id: 'stats-focus',
+      name: 'Stats Focus',
+      previewImage: require('../../assets/templates/mostra-workout-summary.png'),
+      template: templates.find((item) => item.id === 'clean-stats'),
+      pack: 'Stats',
+    },
+    {
+      id: 'minimal',
+      name: 'Minimal',
+      previewImage: require('../../assets/templates/mostra-minimal-run.png'),
+      template: templates.find((item) => item.id === 'clean-stats'),
+      pack: 'Minimal',
+    },
+    {
+      id: 'dynamic',
+      name: 'Dynamic',
+      previewImage: require('../../assets/templates/mostra-dynamic-runner.png'),
+      template: templates.find((item) => item.id === 'distance-focus'),
+      pack: 'Dynamic',
+    },
+    {
+      id: 'map-story',
+      name: 'Map Story',
+      previewImage: require('../../assets/templates/mostra-neon-route.png'),
+      template: templates.find((item) => item.id === 'distance-focus'),
+      pack: 'Cinematic',
+    },
+    {
+      id: 'clean',
+      name: 'Clean',
+      previewImage: require('../../assets/templates/mostra-neon-stats.png'),
+      template: templates.find((item) => item.id === 'clean-stats'),
+      pack: 'Minimal',
+    },
+  ].filter((item) => item.template);
+  const visibleTemplates = catalogue.filter((item) => pack === 'All' || item.pack === pack);
+  const selected = catalogue.find((item) => item.id === selectedId) ?? catalogue[0];
   return (
-    <Screen>
-      <AppHeader title="Choose a template" onBack={() => router.back()} />
+    <Screen
+      fixedHeader={
+        <View style={styles.header}>
+          <Pressable accessibilityLabel="Go back" onPress={() => router.back()} style={styles.back}>
+            <Ionicons color={colors.ink} name="chevron-back" size={28} />
+          </Pressable>
+          <Text style={styles.headerTitle}>Choose a Template</Text>
+          <View style={styles.headerSpacer} />
+        </View>
+      }
+    >
       <View style={styles.context}>
-        <Text style={styles.contextLabel}>{metadata.label.toUpperCase()}</Text>
-        <Text style={styles.contextTitle}>{workout.title}</Text>
+        <Text style={styles.contextTitle}>Pick a Style for Your Story</Text>
         <Text style={styles.contextBody}>
-          Choose a look for this workout. You can adjust it in the editor.
+          Turn your {getWorkoutDisplayTitle(workout)} into a stunning visual.
         </Text>
       </View>
       <ScrollView
@@ -97,48 +146,64 @@ export default function TemplateSelectionScreen() {
         />
       ) : (
         <View style={styles.grid}>
-          {visibleTemplates.map((template) => {
+          {visibleTemplates.map((item) => {
+            const template = item.template!;
             const compatibility = evaluateTemplateCompatibility(template, workout);
             return (
               <TemplateCard
-                key={template.id}
+                key={item.id}
                 compatible={compatibility.compatible}
                 reason={compatibility.reason}
                 template={template}
-                onPress={() =>
-                  router.push({
-                    pathname: '/(tabs)/editor',
-                    params: { workoutId: workout.id, templateId: template.id },
-                  })
-                }
+                displayName={item.name}
+                previewImage={item.previewImage}
+                selected={selectedId === item.id}
+                onPress={() => setSelectedId(item.id)}
               />
             );
           })}
         </View>
       )}
+      <Pressable
+        accessibilityRole="button"
+        disabled={!selected}
+        onPress={() =>
+          selected?.template &&
+          router.push({
+            pathname: '/(tabs)/editor',
+            params: { workoutId: workout.id, templateId: selected.template.id },
+          })
+        }
+        style={styles.useButton}
+      >
+        <Text style={styles.useButtonText}>Use This Template</Text>
+        <Ionicons color={colors.white} name="arrow-forward" size={24} />
+      </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  context: { paddingVertical: spacing.lg },
-  contextLabel: {
-    color: colors.primary,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '800',
-    letterSpacing: 1.2,
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    height: 56,
+    justifyContent: 'space-between',
   },
+  back: { alignItems: 'flex-start', justifyContent: 'center', width: 44 },
+  headerTitle: { color: colors.ink, fontSize: 21, fontWeight: '800' },
+  headerSpacer: { width: 44 },
+  context: { paddingBottom: spacing.sm, paddingTop: spacing.lg },
   contextTitle: {
     color: colors.ink,
-    fontSize: typography.screenTitle.fontSize,
-    fontWeight: '800',
-    marginTop: spacing.xs,
+    fontSize: 29,
+    fontWeight: '900',
   },
   contextBody: {
     color: colors.muted,
     fontSize: typography.secondary.fontSize,
     lineHeight: 21,
-    marginTop: spacing.sm,
+    marginTop: spacing.xs,
   },
   packs: { gap: spacing.sm, paddingVertical: spacing.md },
   pack: {
@@ -151,5 +216,17 @@ const styles = StyleSheet.create({
   activePack: { backgroundColor: colors.primary, borderColor: colors.primary },
   packText: { color: colors.muted, fontSize: typography.caption.fontSize, fontWeight: '700' },
   activePackText: { color: colors.white },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
+  useButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radii.pill,
+    flexDirection: 'row',
+    gap: spacing.md,
+    justifyContent: 'center',
+    marginBottom: spacing.lg,
+    marginTop: spacing.xl,
+    minHeight: 58,
+  },
+  useButtonText: { color: colors.white, fontSize: 19, fontWeight: '800' },
 });

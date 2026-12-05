@@ -26,9 +26,8 @@ export default function SettingsScreen() {
     );
   }, []);
   return (
-    <Screen>
-      <BrandHeader />
-      <Text style={styles.eyebrow}>KUUVA</Text>
+    <Screen fixedHeader={<BrandHeader />}>
+      <Text style={styles.eyebrow}>MOSTRA</Text>
       <Text style={styles.title}>Profile & settings</Text>
       <Text style={styles.subtitle}>Manage your sources, privacy and creative workspace.</Text>
       <View style={styles.list}>
@@ -88,7 +87,7 @@ export default function SettingsScreen() {
           <Text style={styles.label}>Privacy</Text>
           <Text style={styles.value}>Local-first by default</Text>
           <Text style={styles.detail}>
-            KUUVA will request only the access needed for your selected source.
+            Mostra will request only the access needed for your selected source.
           </Text>
         </AppCard>
         <AppCard>

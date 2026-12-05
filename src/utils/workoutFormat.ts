@@ -1,3 +1,27 @@
+import type { ActivityType, Workout } from '@/src/domain/models/workout';
+
+const importedActivityLabels: Record<ActivityType, string> = {
+  running: 'Run',
+  walking: 'Walk',
+  cycling: 'Ride',
+  hiking: 'Hike',
+  swimming: 'Swim',
+  strength_training: 'Strength Workout',
+  functional_training: 'Functional Workout',
+  yoga: 'Yoga',
+  other: 'Workout',
+};
+
+export function getWorkoutDisplayTitle(workout: Workout): string {
+  if (workout.source !== 'apple_health' && workout.source !== 'health_connect') {
+    return workout.title;
+  }
+  const hour = new Date(workout.startDate).getHours();
+  const timeOfDay =
+    hour >= 5 && hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : hour < 21 ? 'Evening' : 'Night';
+  return `${timeOfDay} ${importedActivityLabels[workout.activityType]}`;
+}
+
 export type UnitPreference = 'metric' | 'imperial';
 
 const empty = '—';

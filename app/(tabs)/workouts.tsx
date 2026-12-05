@@ -13,7 +13,7 @@ import { activityMetadata } from '@/src/domain/models/activityType';
 import type { ActivityType, Workout } from '@/src/domain/models/workout';
 import { workoutRepository } from '@/src/data/repositories/localWorkoutRepository';
 import { WorkoutRow } from '@/src/features/workouts/WorkoutRow';
-import { formatWorkoutDate } from '@/src/utils/workoutFormat';
+import { formatWorkoutDate, getWorkoutDisplayTitle } from '@/src/utils/workoutFormat';
 import { syncWorkoutSource } from '@/src/features/connections/sync-coordinator';
 import { healthConnectDataSource } from '@/src/integrations/health/health-connect-module';
 import { nativeHealthDataSource } from '@/src/integrations/health/healthkit-module';
@@ -63,7 +63,7 @@ export default function WorkoutsScreen() {
     return state.workouts.filter(
       (workout) =>
         (!normalized ||
-          workout.title.toLowerCase().includes(normalized) ||
+          getWorkoutDisplayTitle(workout).toLowerCase().includes(normalized) ||
           activityMetadata[workout.activityType].label.toLowerCase().includes(normalized)) &&
         (selectedType === 'all' ||
           filters
@@ -83,8 +83,7 @@ export default function WorkoutsScreen() {
   );
 
   return (
-    <Screen>
-      <BrandHeader />
+    <Screen fixedHeader={<BrandHeader />}>
       <Text style={styles.eyebrow}>YOUR LIBRARY</Text>
       <Text style={styles.title}>Activities</Text>
       <Text style={styles.subtitle}>All your synced workouts in one place.</Text>
@@ -214,7 +213,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: spacing.sm,
   },
-  filters: { gap: spacing.sm, paddingVertical: spacing.md },
+  filters: { gap: spacing.sm, paddingBottom: spacing.sm, paddingTop: spacing.xs },
   filter: {
     borderColor: colors.border,
     borderRadius: radii.pill,
@@ -225,12 +224,12 @@ const styles = StyleSheet.create({
   activeFilter: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterText: { color: colors.muted, fontSize: typography.caption.fontSize, fontWeight: '700' },
   activeFilterText: { color: colors.white },
-  list: { marginTop: spacing.sm },
+  list: { marginTop: 0 },
   refreshButton: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.xs,
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
   },
   refreshText: { color: colors.primary, fontSize: typography.caption.fontSize, fontWeight: '800' },
   groupLabel: {
@@ -238,13 +237,13 @@ const styles = StyleSheet.create({
     fontSize: typography.sectionTitle.fontSize,
     fontWeight: '700',
     marginBottom: spacing.xs,
-    marginTop: spacing.md,
+    marginTop: 0,
   },
   groupHeader: {
     alignItems: 'flex-end',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   groupMeta: { color: colors.subtle, fontSize: typography.caption.fontSize, marginBottom: 4 },
 });

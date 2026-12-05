@@ -7,7 +7,7 @@ const {
 module.exports = function withHealthKitAndConnect(config) {
   config = withInfoPlist(config, (mod) => {
     mod.modResults.NSHealthShareUsageDescription =
-      'KUUVA reads completed workouts and supported metrics so you can create visual workout stories.';
+      'Mostra reads completed workouts and supported metrics so you can create visual workout stories.';
     return mod;
   });
   config = withEntitlementsPlist(config, (mod) => {

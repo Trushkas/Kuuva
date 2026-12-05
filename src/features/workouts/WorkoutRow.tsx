@@ -11,10 +11,12 @@ import {
   formatSpeed,
   formatWorkoutDate,
   formatWorkoutTime,
+  getWorkoutDisplayTitle,
 } from '@/src/utils/workoutFormat';
 
 export function WorkoutRow({ workout, onPress }: { workout: Workout; onPress: () => void }) {
   const metadata = activityMetadata[workout.activityType];
+  const displayTitle = getWorkoutDisplayTitle(workout);
   const secondary =
     workout.activityType === 'running'
       ? formatPace(workout.averagePaceSecondsPerKm)
@@ -23,7 +25,7 @@ export function WorkoutRow({ workout, onPress }: { workout: Workout; onPress: ()
         : null;
   return (
     <Pressable
-      accessibilityLabel={`Open ${workout.title}`}
+      accessibilityLabel={`Open ${displayTitle}`}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -37,7 +39,7 @@ export function WorkoutRow({ workout, onPress }: { workout: Workout; onPress: ()
       </View>
       <View style={styles.content}>
         <Text numberOfLines={1} style={styles.title}>
-          {workout.title}
+          {displayTitle}
         </Text>
         <Text style={styles.meta}>
           {formatWorkoutDate(workout.startDate)} · {formatWorkoutTime(workout.startDate)}

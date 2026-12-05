@@ -6,13 +6,13 @@ import { colors, spacing, typography } from '@/src/design-system/theme';
 export function BrandHeader({ onProfile }: { onProfile?: () => void }) {
   return (
     <View style={styles.container}>
-      <View style={styles.brand} accessibilityLabel="KUUVA">
+      <View style={styles.brand} accessibilityLabel="Mostra">
         <Image
           accessibilityLabel="Winding Road K logo"
-          source={require('../../../assets/brand/winding-road-k-logo.png')}
+          source={require('../../../assets/brand/mostra-route-logo.png')}
           style={styles.logo}
         />
-        <Text style={styles.name}>KUUVA</Text>
+        <Text style={styles.name}>MOSTRA</Text>
       </View>
       {onProfile ? (
         <Pressable

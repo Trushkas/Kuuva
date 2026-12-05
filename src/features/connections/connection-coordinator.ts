@@ -29,7 +29,7 @@ export async function connectHealthSource(
   if (availability === 'update_required') {
     return {
       status: 'failed',
-      message: `${providerName} needs an update before KUUVA can connect.`,
+      message: `${providerName} needs an update before Mostra can connect.`,
     };
   }
   if (availability === 'restricted') return { status: 'restricted' };

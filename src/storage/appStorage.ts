@@ -14,6 +14,12 @@ const isNodeTest = typeof process !== 'undefined' && process.release?.name === '
 async function getStateFile() {
   if (isNodeTest) return null;
   const { File, Paths } = await import('expo-file-system');
+  return new File(Paths.document, 'mostra-state.json');
+}
+
+async function getLegacyStateFile() {
+  if (isNodeTest) return null;
+  const { File, Paths } = await import('expo-file-system');
   return new File(Paths.document, 'kuuva-state.json');
 }
 
@@ -30,13 +36,19 @@ export async function readAppState(): Promise<PersistedAppState> {
   const stateFile = await getStateFile();
   if (!stateFile) return emptyState();
 
-  if (!stateFile.exists) {
+  let sourceFile = stateFile;
+  if (!sourceFile.exists) {
+    const legacyStateFile = await getLegacyStateFile();
+    if (legacyStateFile?.exists) sourceFile = legacyStateFile;
+  }
+
+  if (!sourceFile.exists) {
     cachedState = emptyState();
     return cachedState;
   }
 
   try {
-    const parsed = JSON.parse(await stateFile.text()) as Partial<PersistedAppState>;
+    const parsed = JSON.parse(await sourceFile.text()) as Partial<PersistedAppState>;
     cachedState = {
       hasCompletedOnboarding: parsed.hasCompletedOnboarding === true,
       workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
@@ -44,6 +56,10 @@ export async function readAppState(): Promise<PersistedAppState> {
     };
   } catch {
     cachedState = emptyState();
+  }
+
+  if (sourceFile !== stateFile) {
+    await stateFile.write(JSON.stringify(cachedState));
   }
 
   return cachedState;

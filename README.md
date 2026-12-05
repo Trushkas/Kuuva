@@ -1,12 +1,12 @@
-# KUUVA
+# Mostra
 
-KUUVA turns completed workout data into shareable graphics and videos. It is a
+Mostra turns completed workout data into shareable graphics and videos. It is a
 shared React Native application for iOS and Android; provider-specific health
 integrations will be isolated behind native adapters in later phases.
 
 ## Phase 0 foundation
 
-The current foundation contains a minimal Expo Router shell with a light KUUVA
+The current foundation contains a minimal Expo Router shell with a light Mostra
 placeholder screen, strict TypeScript configuration, linting, formatting,
 testing and a GitHub Actions quality workflow. It does not request health
 permissions, create accounts, call a backend or include production workout
@@ -49,7 +49,7 @@ pnpm start
 ```
 
 `pnpm ios` and `pnpm android` use native development builds. Expo Go is not
-the acceptance path for KUUVA because later phases require native integrations.
+the acceptance path for Mostra because later phases require native integrations.
 
 ## Project references
 

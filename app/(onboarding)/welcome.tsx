@@ -17,7 +17,7 @@ export default function WelcomeScreen() {
     [
       'PRIVATE BY DESIGN',
       'Your data stays yours.',
-      'Connect Apple Health or Health Connect when you are ready. KUUVA reads workout data locally.',
+      'Connect Apple Health or Health Connect when you are ready. Mostra reads workout data locally.',
     ],
     [
       'MAKE IT YOURS',
@@ -31,10 +31,10 @@ export default function WelcomeScreen() {
       <View style={styles.hero}>
         <Image
           accessibilityLabel="Winding Road K logo"
-          source={require('../../assets/brand/winding-road-k-logo.png')}
+          source={require('../../assets/brand/mostra-route-logo.png')}
           style={styles.logo}
         />
-        <Text style={styles.wordmark}>KUUVA</Text>
+        <Text style={styles.wordmark}>MOSTRA</Text>
         <Text style={styles.eyebrow}>{current[0]}</Text>
         <Text style={styles.title}>{current[1]}</Text>
         <Text style={styles.body}>{current[2]}</Text>
